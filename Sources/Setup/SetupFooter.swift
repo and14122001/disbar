@@ -2,7 +2,7 @@ import SwiftUI
 
 struct SetupFooter: View {
     let step: SetupView.Step?
-    var waiting: String?
+    var waiting: LocalizedStringKey?
     var primary: LocalizedStringKey = "Continue"
     var primaryEnabled = true
     var onBack: (() -> Void)?
