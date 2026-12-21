@@ -15,7 +15,7 @@ struct IndicatorSection: View {
                 })) {
                     ForEach(IndicatorAudience.allCases) { Text($0.title).tag($0) }
                 } label: {
-                    FormRowLabel(title: "Show it for", subtitle: audienceSubtitle)
+                    FormRowLabel(title: Text("Show it for"), subtitle: audienceSubtitle)
                 }
                 .pickerStyle(.menu)
             }
