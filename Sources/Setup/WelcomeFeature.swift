@@ -9,9 +9,9 @@ struct WelcomeFeature<Icon: View>: View {
         HStack(spacing: 14) {
             icon.frame(width: 34).accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
-                Text(NSLocalizedString(title, comment: "Welcome feature title"))
+                Text(title)
                     .font(.headline)
-                Text(NSLocalizedString(subtitle, comment: "Welcome feature description"))
+                Text(subtitle)
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
