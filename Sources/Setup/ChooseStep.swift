@@ -27,7 +27,7 @@ struct ChooseStep: View {
                 } header: {
                     Text("Protection Override Indicator")
                 } footer: {
-                    Text(NSLocalizedString(footer, comment: "Setup indicator explanation"))
+                    Text(footer)
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                 }
@@ -54,11 +54,11 @@ struct ChooseStep: View {
         .padding(.bottom, 20)
     }
 
-    private var audienceSubtitle: String? {
-        audience == .untrustedApps ? "Apps you trust stay quiet." : nil
+    private var audienceSubtitle: Text? {
+        audience == .untrustedApps ? Text("Apps you trust stay quiet.") : nil
     }
 
-    private var footer: String {
+    private var footer: LocalizedStringKey {
         switch (indicator, audience) {
         case (.none, _): "Nothing appears when an app uses Protection Override. Recommended."
         case (_, .untrustedApps): "Apps show up in the Disbar window once they use Protection Override. Turn them on there to trust them."
