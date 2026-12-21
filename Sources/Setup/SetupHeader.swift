@@ -1,5 +1,6 @@
 import SwiftUI
 
+/// The centered title and subtitle at the top of each setup step.
 struct SetupHeader: View {
     let title: LocalizedStringKey
     let subtitle: LocalizedStringKey
