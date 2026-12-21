@@ -1,6 +1,5 @@
 import SwiftUI
 
-/// One line of the welcome step: an icon, a title, and a sentence.
 struct WelcomeFeature<Icon: View>: View {
     let title: String
     let subtitle: String
@@ -8,13 +7,11 @@ struct WelcomeFeature<Icon: View>: View {
 
     var body: some View {
         HStack(spacing: 14) {
-            icon
-                .frame(width: 34)
-                .accessibilityHidden(true)
+            icon.frame(width: 34).accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
-                Text(title)
+                Text(NSLocalizedString(title, comment: "Welcome feature title"))
                     .font(.headline)
-                Text(subtitle)
+                Text(NSLocalizedString(subtitle, comment: "Welcome feature description"))
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)

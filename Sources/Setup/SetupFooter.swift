@@ -1,8 +1,6 @@
 import SwiftUI
 
-/// "Step N of 3" (or a waiting message) on the left, Back and the primary button on the right.
 struct SetupFooter: View {
-    /// nil hides "Step N of 3", as when the Permissions… menu item shows one step on its own.
     let step: SetupView.Step?
     var waiting: String?
     var primary = "Continue"
@@ -13,9 +11,8 @@ struct SetupFooter: View {
     var body: some View {
         HStack(spacing: 8) {
             if let waiting {
-                ProgressView()
-                    .controlSize(.small)
-                Text(waiting)
+                ProgressView().controlSize(.small)
+                Text(NSLocalizedString(waiting, comment: "Setup progress"))
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
             } else if let step {
@@ -24,10 +21,8 @@ struct SetupFooter: View {
                     .foregroundStyle(.tertiary)
             }
             Spacer()
-            if let onBack {
-                Button("Back", action: onBack)
-            }
-            Button(primary, action: onPrimary)
+            if let onBack { Button("Back", action: onBack) }
+            Button(NSLocalizedString(primary, comment: "Setup primary action"), action: onPrimary)
                 .buttonStyle(.borderedProminent)
                 .keyboardShortcut(.defaultAction)
                 .disabled(!primaryEnabled)

@@ -116,3 +116,9 @@
 "Applying your change…" = "正在套用變更⋯";
 "%@ isn't trusted, so %@ is showing." = "%@ 尚未受信任，因此目前顯示%@。";
 "%@ and %lld more aren't trusted, so %@ is showing." = "%@ 與另外 %lld 個 App 尚未受信任，因此目前顯示%@。";
+
+"Applying your change…" = "正在套用變更⋯";
+"nothing" = "不顯示任何項目";
+"the menu bar icon" = "選單列圖示";
+"the Live Activity" = "即時動態";
+"menu bar icon" = "選單列圖示";

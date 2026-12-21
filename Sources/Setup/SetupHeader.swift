@@ -1,6 +1,5 @@
 import SwiftUI
 
-/// The centered title and subtitle at the top of each setup step.
 struct SetupHeader: View {
     let title: String
     let subtitle: String
@@ -15,9 +14,9 @@ struct SetupHeader: View {
                     .frame(width: iconSize, height: iconSize)
                     .accessibilityHidden(true)
             }
-            Text(title)
+            Text(NSLocalizedString(title, comment: "Setup heading"))
                 .font(.title.bold())
-            Text(subtitle)
+            Text(NSLocalizedString(subtitle, comment: "Setup description"))
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
