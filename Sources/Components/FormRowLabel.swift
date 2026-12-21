@@ -10,9 +10,9 @@ struct FormRowLabel<Icon: View>: View {
         HStack(spacing: 8) {
             icon
             VStack(alignment: .leading, spacing: 2) {
-                Text(title)
+                Text(NSLocalizedString(title, comment: "Form row title"))
                 if let subtitle {
-                    Text(subtitle)
+                    Text(NSLocalizedString(subtitle, comment: "Form row subtitle"))
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
