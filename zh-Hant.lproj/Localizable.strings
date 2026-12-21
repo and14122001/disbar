@@ -143,3 +143,5 @@
 "Allow Access to Live Activity Settings" = "允許存取即時動態設定";
 "Select “com.apple.universalaccess.plist”, then click Allow." = "選取「com.apple.universalaccess.plist」，再點選「允許」。";
 "Choose an app to trust. Trusted apps never show an indicator." = "選擇要信任的 App。受信任的 App 不會顯示指示器。";
+
+"Add" = "加入";
