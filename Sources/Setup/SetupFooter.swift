@@ -3,7 +3,7 @@ import SwiftUI
 struct SetupFooter: View {
     let step: SetupView.Step?
     var waiting: String?
-    var primary = "Continue"
+    var primary: LocalizedStringKey = "Continue"
     var primaryEnabled = true
     var onBack: (() -> Void)?
     let onPrimary: () -> Void
@@ -12,7 +12,7 @@ struct SetupFooter: View {
         HStack(spacing: 8) {
             if let waiting {
                 ProgressView().controlSize(.small)
-                Text(NSLocalizedString(waiting, comment: "Setup progress"))
+                Text(waiting)
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
             } else if let step {
@@ -22,7 +22,7 @@ struct SetupFooter: View {
             }
             Spacer()
             if let onBack { Button("Back", action: onBack) }
-            Button(NSLocalizedString(primary, comment: "Setup primary action"), action: onPrimary)
+            Button(primary, action: onPrimary)
                 .buttonStyle(.borderedProminent)
                 .keyboardShortcut(.defaultAction)
                 .disabled(!primaryEnabled)
