@@ -1,8 +1,8 @@
 import SwiftUI
 
 struct SetupHeader: View {
-    let title: String
-    let subtitle: String
+    let title: LocalizedStringKey
+    let subtitle: LocalizedStringKey
     var iconSize: CGFloat?
 
     var body: some View {
