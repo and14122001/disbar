@@ -2,8 +2,8 @@ import SwiftUI
 
 /// A Form row's label: an optional icon, a title, and an optional secondary subtitle.
 struct FormRowLabel<Icon: View>: View {
-    let title: String
-    var subtitle: String?
+    let title: Text
+    var subtitle: Text?
     @ViewBuilder var icon: Icon
 
     var body: some View {
