@@ -45,7 +45,7 @@ Disbar 可控制 macOS 27.3 以上版本中，App 使用「系統與 App 保護�
 
 Disbar 只修改 macOS 用來控制這兩種指示器的設定，不修改系統檔案、不要求關閉 SIP，也不會安裝 Disbar 以外的常駐程式。它會先保存原始設定，解除安裝時可還原。
 
-- 控制中心選單列設定：~/Library/Group Containers/group.apple.controlcenter/Library/Preferences
+- 控制中心選單列設定：~/Library/Group Containers/group.com.apple.controlcenter/Library/Preferences
 - Live Activity 設定：~/Library/Preferences/com.apple.universalaccess.plist
 
 專注模式、時鐘、通知中心及其他 App 的即時動態不在修改範圍內。部分底層行為依賴 macOS 未公開 API 與偏好設定鍵，未來系統更新可能影響相容性。
