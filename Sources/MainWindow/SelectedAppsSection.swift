@@ -15,7 +15,7 @@ struct SelectedAppsSection: View {
         let clients = model.listedClients
         Section {
             Toggle(isOn: $model.hideNewApps) {
-                FormRowLabel(title: "Trust new apps automatically",
+                FormRowLabel(title: Text("Trust new apps automatically"),
                              subtitle: Text(autoTrustSubtitle))
             }
             .withAddRemoveBar(clients.isEmpty ? addRemoveBar : nil)
