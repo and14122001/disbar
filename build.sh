@@ -13,7 +13,6 @@ SPARKLE_DIR="$ROOT_DIR/Vendor/VerifiedSparkle"
 FRAMEWORKS_DIR="$CONTENTS/Frameworks"
 
 SPARKLE_SHA256="34940e60a4f8a0b1c3bcbb8a6ecc15a0708b55d0b667e9a3bfc732df354bb89e"
-# Verify the cached archive too, then extract into a clean directory.
 mkdir -p "$ROOT_DIR/Vendor"
 archive="$ROOT_DIR/Vendor/Sparkle-$SPARKLE_VERSION.tar.xz"
 (
@@ -36,8 +35,12 @@ archive="$ROOT_DIR/Vendor/Sparkle-$SPARKLE_VERSION.tar.xz"
 rm -rf "$APP_BUNDLE"
 mkdir -p "$MACOS_DIR" "$RESOURCES_DIR" "$FRAMEWORKS_DIR"
 ditto "$SPARKLE_DIR/Sparkle.framework" "$FRAMEWORKS_DIR/Sparkle.framework"
-
 cp "$ROOT_DIR/Info.plist" "$CONTENTS/Info.plist"
+
+# Bundle localized resources so SwiftUI/AppKit can resolve zh-Hant strings.
+if [[ -d "$ROOT_DIR/zh-Hant.lproj" ]]; then
+    ditto "$ROOT_DIR/zh-Hant.lproj" "$RESOURCES_DIR/zh-Hant.lproj"
+fi
 if [[ -d "$ROOT_DIR/Assets/AppIcon.icon" ]] && xcrun --find actool >/dev/null 2>&1; then
     xcrun actool "$ROOT_DIR/Assets/AppIcon.icon" \
         --compile "$RESOURCES_DIR" \
@@ -71,8 +74,6 @@ swiftc \
     "$ROOT_DIR"/Sources/*/*.swift \
     -o "$MACOS_DIR/$APP_NAME"
 
-# Prefer Developer ID Application (supports hardened runtime & notarization),
-# then Apple Development (keeps TCC permissions across rebuilds), else ad-hoc ("-").
 if [[ -z "${SIGN_IDENTITY:-}" ]]; then
     SIGN_IDENTITY="$(security find-identity -v -p codesigning 2>/dev/null \
         | awk -F'"' '/Developer ID Application:/ { print $2; exit }')"
@@ -89,7 +90,6 @@ if [[ "$SIGN_IDENTITY" == Developer\ ID\ Application:* ]]; then
 else
     SIGN_FLAGS=(--force --sign "$SIGN_IDENTITY")
 fi
-# Sign Sparkle's nested helpers inside-out (per Sparkle's docs), then the app.
 SPK="$FRAMEWORKS_DIR/Sparkle.framework/Versions/B"
 codesign "${SIGN_FLAGS[@]}" "$SPK/XPCServices/Installer.xpc"
 codesign "${SIGN_FLAGS[@]}" --preserve-metadata=entitlements "$SPK/XPCServices/Downloader.xpc"
