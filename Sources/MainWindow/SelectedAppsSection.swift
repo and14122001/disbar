@@ -16,14 +16,14 @@ struct SelectedAppsSection: View {
         Section {
             Toggle(isOn: $model.hideNewApps) {
                 FormRowLabel(title: "Trust new apps automatically",
-                             subtitle: String(format: NSLocalizedString("Off: apps Disbar hasn't seen yet show %@.", comment: "Automatic trust setting description"), model.indicator.noun))
+                             subtitle: Text(autoTrustSubtitle))
             }
             .withAddRemoveBar(clients.isEmpty ? addRemoveBar : nil)
 
             ForEach(clients) { client in
                 Toggle(isOn: Binding(get: { model.isTrusted(client) },
                                      set: { model.setTrusted($0, for: client) })) {
-                    FormRowLabel(title: client.displayName, subtitle: subtitle(for: client)) {
+                    FormRowLabel(title: Text(verbatim: client.displayName), subtitle: subtitle(for: client)) {
                         Image(nsImage: model.icon(for: client))
                             .resizable()
                             .frame(width: 20, height: 20)
@@ -64,6 +64,14 @@ struct SelectedAppsSection: View {
         .disabled(!model.preferencesAccess || (model.indicator == .menuBarIcon && !model.controlCenterAccess))
     }
 
+    private var autoTrustSubtitle: LocalizedStringKey {
+        switch model.indicator {
+        case .none: "Off: apps Disbar hasn't seen yet show no indicator."
+        case .menuBarIcon: "Off: apps Disbar hasn't seen yet show the menu bar icon."
+        case .liveActivity: "Off: apps Disbar hasn't seen yet show the Live Activity."
+        }
+    }
+
     private var addRemoveBar: AddRemoveBar {
         AddRemoveBar(onAdd: model.addApp, onRemove: removeSelected,
                      canRemove: canRemove && model.listedClients.contains { $0.id == selection })
@@ -83,12 +91,13 @@ struct SelectedAppsSection: View {
         if selection == client.id { selection = nil }
     }
 
-    private func subtitle(for client: DetectedClient) -> String? {
+    private func subtitle(for client: DetectedClient) -> Text? {
         if model.untrustedInControl.contains(where: { $0.id == client.id }) {
-            let shown = model.indicator == .liveActivity ? "Live Activity" : "menu bar icon"
-            return String(format: NSLocalizedString("Using Protection Override now · %@ showing", comment: "Active app status"), NSLocalizedString(shown, comment: "Indicator label"))
+            return model.indicator == .liveActivity
+                ? Text("Using Protection Override now · Live Activity showing")
+                : Text("Using Protection Override now · menu bar icon showing")
         }
-        return Self.lastUsedText(client.lastUsed)
+        return Self.lastUsedText(client.lastUsed).map { Text(verbatim: $0) }
     }
 
     private static let lastUsedFormatter: RelativeDateTimeFormatter = {
@@ -100,6 +109,6 @@ struct SelectedAppsSection: View {
     private static func lastUsedText(_ date: Date?) -> String? {
         guard let date else { return nil }
         if Date().timeIntervalSince(date) < 90 { return "Using Protection Override now" }
-        return String(format: NSLocalizedString("Last used %@", comment: "Last used app time"), lastUsedFormatter.localizedString(for: date, relativeTo: Date()))
+        return String(format: String(localized: "Last used %@", comment: "Last used app time"), lastUsedFormatter.localizedString(for: date, relativeTo: Date()))
     }
 }
