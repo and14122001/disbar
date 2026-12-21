@@ -16,7 +16,7 @@ struct SelectedAppsSection: View {
         Section {
             Toggle(isOn: $model.hideNewApps) {
                 FormRowLabel(title: "Trust new apps automatically",
-                             subtitle: "Off: apps Disbar hasn't seen yet show \(model.indicator.noun).")
+                             subtitle: String(format: NSLocalizedString("Off: apps Disbar hasn't seen yet show %@.", comment: "Automatic trust setting description"), model.indicator.noun))
             }
             .withAddRemoveBar(clients.isEmpty ? addRemoveBar : nil)
 
@@ -86,7 +86,7 @@ struct SelectedAppsSection: View {
     private func subtitle(for client: DetectedClient) -> String? {
         if model.untrustedInControl.contains(where: { $0.id == client.id }) {
             let shown = model.indicator == .liveActivity ? "Live Activity" : "menu bar icon"
-            return "Using Protection Override now · \(shown) showing"
+            return String(format: NSLocalizedString("Using Protection Override now · %@ showing", comment: "Active app status"), NSLocalizedString(shown, comment: "Indicator label"))
         }
         return Self.lastUsedText(client.lastUsed)
     }
@@ -100,6 +100,6 @@ struct SelectedAppsSection: View {
     private static func lastUsedText(_ date: Date?) -> String? {
         guard let date else { return nil }
         if Date().timeIntervalSince(date) < 90 { return "Using Protection Override now" }
-        return "Last used \(lastUsedFormatter.localizedString(for: date, relativeTo: Date()))"
+        return String(format: NSLocalizedString("Last used %@", comment: "Last used app time"), lastUsedFormatter.localizedString(for: date, relativeTo: Date()))
     }
 }
