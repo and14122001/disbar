@@ -30,9 +30,9 @@ struct IndicatorSection: View {
                   || !ProtectionOverrideManager.isPrivateAPIAvailable)
     }
 
-    private var audienceSubtitle: String? {
+    private var audienceSubtitle: Text? {
         guard model.audience == .untrustedApps else { return nil }
-        return "Trusted apps, listed below, never show it."
+        return Text("Trusted apps, listed below, never show it.")
     }
 
     private var indicatorFooter: String {
