@@ -10,9 +10,9 @@ struct FormRowLabel<Icon: View>: View {
         HStack(spacing: 8) {
             icon
             VStack(alignment: .leading, spacing: 2) {
-                title
+                Text(title)
                 if let subtitle {
-                    subtitle
+                    Text(subtitle)
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -23,7 +23,7 @@ struct FormRowLabel<Icon: View>: View {
 }
 
 extension FormRowLabel where Icon == EmptyView {
-    init(title: Text, subtitle: Text? = nil) {
+    init(title: String, subtitle: String? = nil) {
         self.init(title: title, subtitle: subtitle) { EmptyView() }
     }
 }
