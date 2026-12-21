@@ -20,7 +20,7 @@ struct ChooseStep: View {
                         Picker(selection: $audience) {
                             ForEach(IndicatorAudience.allCases) { Text($0.title).tag($0) }
                         } label: {
-                            FormRowLabel(title: "Show it for", subtitle: audienceSubtitle)
+                            FormRowLabel(title: Text("Show it for"), subtitle: audienceSubtitle)
                         }
                         .pickerStyle(.menu)
                     }
@@ -33,7 +33,7 @@ struct ChooseStep: View {
                 }
                 Section {
                     Toggle(isOn: $openAtLogin) {
-                        FormRowLabel(title: "Open at login", subtitle: "Keeps your choice in place after you restart.") {
+                        FormRowLabel(title: Text("Open at login"), subtitle: Text("Keeps your choice in place after you restart.")) {
                             IconTile("power", color: .gray)
                         }
                     }
