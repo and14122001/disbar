@@ -1,8 +1,8 @@
 import SwiftUI
 
 struct WelcomeFeature<Icon: View>: View {
-    let title: String
-    let subtitle: String
+    let title: LocalizedStringKey
+    let subtitle: LocalizedStringKey
     @ViewBuilder let icon: Icon
 
     var body: some View {
