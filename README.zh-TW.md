@@ -4,7 +4,7 @@
 
 Disbar 可控制 macOS 27.3 以上版本中，App 使用「系統與 App 保護覆寫」（System & App Protection Override）時顯示的即時動態及替代選單列圖示。
 
-[下載最新版](https://github.com/and14122001/disbar/releases/latest) · Apple Silicon · macOS 27.3+
+[下載最新版](https://github.com/stuible/disbar/releases/latest) · Apple Silicon · macOS 27.3+
 
 ## 繁體中文化聲明
 
@@ -34,7 +34,7 @@ Disbar 可控制 macOS 27.3 以上版本中，App 使用「系統與 App 保護�
 
 ## 下載與安裝
 
-1. 從[最新版 Releases](https://github.com/and14122001/disbar/releases/latest)下載 Disbar.dmg。
+1. 從[最新版 Releases](https://github.com/stuible/disbar/releases/latest)下載 Disbar.dmg。
 2. 開啟 DMG，將 Disbar 拖曳到「應用程式」資料夾。
 3. 開啟 Disbar，依序完成設定：
    - **允許存取：** 對每個設定項目按「允許⋯」，在 macOS 檔案選擇視窗中選取指定檔案或資料夾。若系統詢問是否允許存取其他 App 的資料，請按「允許」。
@@ -99,7 +99,7 @@ Disbar 內建自動更新。解除安裝：
 需求：macOS 27.3+、Apple Silicon、Xcode Command Line Tools（提供 swiftc 與 clang）。
 
     xcode-select --install
-    git clone https://github.com/and14122001/disbar.git
+    git clone https://github.com/stuible/disbar.git
     cd disbar
     chmod +x build.sh
     ./build.sh
@@ -120,4 +120,4 @@ Disbar 內建自動更新。解除安裝：
 
 ## 授權
 
-本專案採用 MIT License，詳見 [LICENSE](LICENSE)。
+本專案採用 MIT License，詳見 [原始專案 README 的授權聲明](https://github.com/stuible/disbar#license)。
