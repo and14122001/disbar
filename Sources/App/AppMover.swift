@@ -16,10 +16,10 @@ enum AppMover {
 
         NSApp.activate(ignoringOtherApps: true)
         let alert = NSAlert()
-        alert.messageText = "Move Disbar to your Applications folder?"
-        alert.informativeText = "macOS only lets Disbar keep its permissions and start at login when it runs from Applications. Disbar will move itself and reopen."
-        alert.addButton(withTitle: "Move to Applications")
-        alert.addButton(withTitle: "Quit")
+        alert.messageText = NSLocalizedString("Move Disbar to your Applications folder?", comment: "Move app confirmation")
+        alert.informativeText = NSLocalizedString("macOS only lets Disbar keep its permissions and start at login when it runs from Applications. Disbar will move itself and reopen.", comment: "Move app explanation")
+        alert.addButton(withTitle: NSLocalizedString("Move to Applications", comment: "Move app action"))
+        alert.addButton(withTitle: NSLocalizedString("Quit", comment: "Quit action"))
         guard alert.runModal() == .alertFirstButtonReturn else {
             NSApp.terminate(nil)
             return true
@@ -41,7 +41,7 @@ enum AppMover {
         } catch {
             let fail = NSAlert()
             fail.messageText = "Couldn't move Disbar"
-            fail.informativeText = "Please drag Disbar into your Applications folder in Finder, then open it from there.\n\n\(error.localizedDescription)"
+            fail.informativeText = String(format: NSLocalizedString("Please drag Disbar into your Applications folder in Finder, then open it from there.\n\n%@", comment: "Move app error explanation"), error.localizedDescription)
             fail.runModal()
             NSWorkspace.shared.activateFileViewerSelecting([current])
             NSApp.terminate(nil)

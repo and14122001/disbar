@@ -362,8 +362,8 @@ final class AppModel {
         panel.directoryURL = URL(fileURLWithPath: "/Applications")
         panel.allowedContentTypes = [.application]
         panel.allowsMultipleSelection = false
-        panel.prompt = "Add"
-        panel.message = "Choose an app to trust. Trusted apps never show an indicator."
+        panel.prompt = NSLocalizedString("Add", comment: "Choose app prompt")
+        panel.message = NSLocalizedString("Choose an app to trust. Trusted apps never show an indicator.", comment: "Choose app dialog")
         guard panel.runModal() == .OK, let url = panel.url,
               let bundleID = Bundle(url: url)?.bundleIdentifier else { return }
         TrustStore.setTrusted(true, bundleID)

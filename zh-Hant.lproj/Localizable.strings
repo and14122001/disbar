@@ -122,3 +122,24 @@
 "menu bar icon" = "選單列圖示";
 
 "Disbar can't hide the menu bar icon on macOS %lld.%lld yet." = "Disbar 尚無法在 macOS %lld.%lld 隱藏選單列圖示。";
+
+"Uninstall Disbar?" = "要解除安裝 Disbar 嗎？";
+"Disbar will put the Protection Override menu bar icon and Live Activities back the way macOS had them, remove itself from Login Items, and move itself to the Trash.\n\nYou can also remove Disbar’s file access and System & App Protection Override in System Settings › Privacy & Security afterwards." = "Disbar 將還原 macOS 原本的保護覆寫選單列圖示與即時動態、從「登入項目」移除自身，並將 App 移至垃圾桶。\n\n之後也可在「系統設定 › 隱私權與安全性」撤銷 Disbar 的檔案存取權限及系統與 App 保護覆寫權限。";
+"Uninstall" = "解除安裝";
+"Cancel" = "取消";
+"Could not restore all settings" = "無法還原所有設定";
+"Check Disbar’s access to its settings files, then reopen Disbar and try uninstalling again. Your saved settings have been kept." = "請檢查 Disbar 是否能存取設定檔案，重新開啟 Disbar 後再試一次解除安裝。已保留原有設定。";
+"Settings were restored, but Disbar couldn’t be moved to the Trash" = "設定已還原，但無法將 Disbar 移至垃圾桶";
+"Drag Disbar to the Trash in Finder to finish uninstalling.\n\n%@" = "請在 Finder 中將 Disbar 拖移至垃圾桶，以完成解除安裝。\n\n%@";
+"Move Disbar to your Applications folder?" = "要將 Disbar 移至「應用程式」資料夾嗎？";
+"macOS only lets Disbar keep its permissions and start at login when it runs from Applications. Disbar will move itself and reopen." = "只有從「應用程式」資料夾執行 Disbar，macOS 才能保留其權限及登入時啟動設定。Disbar 將自行移動並重新開啟。";
+"Move to Applications" = "移至「應用程式」";
+"Quit" = "結束";
+"Couldn’t move Disbar" = "無法移動 Disbar";
+"Please drag Disbar into your Applications folder in Finder, then open it from there.\n\n%@" = "請在 Finder 中將 Disbar 拖入「應用程式」資料夾，再從該處開啟。\n\n%@";
+"Allow" = "允許";
+"Allow Access to Menu Bar Settings" = "允許存取選單列設定";
+"Click Allow to choose this “Preferences” folder. Disbar changes only Control Center’s menu bar list." = "點選「允許」以選取此「Preferences」資料夾。Disbar 只會變更控制中心的選單列清單。";
+"Allow Access to Live Activity Settings" = "允許存取即時動態設定";
+"Select “com.apple.universalaccess.plist”, then click Allow." = "選取「com.apple.universalaccess.plist」，再點選「允許」。";
+"Choose an app to trust. Trusted apps never show an indicator." = "選擇要信任的 App。受信任的 App 不會顯示指示器。";
