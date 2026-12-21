@@ -7,7 +7,7 @@ struct GeneralSection: View {
     var body: some View {
         Section("General") {
             Toggle(isOn: Binding(get: { model.openAtLogin }, set: model.setOpenAtLogin)) {
-                FormRowLabel(title: "Open at login",
+                FormRowLabel(title: Text("Open at login"),
                              subtitle: model.loginNeedsApproval ? Text("Allow Disbar in Login Items.") : nil) {
                     IconTile("power", color: .gray)
                 }
