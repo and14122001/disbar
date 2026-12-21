@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <strong><a href="https://github.com/and14122001/disbar/releases/latest">Download Disbar</a></strong>
+  <strong><a href="https://github.com/stuible/disbar/releases/latest">Download Disbar</a></strong>
   &nbsp;·&nbsp; <a href="#install-with-homebrew">Install with Homebrew</a>
   &nbsp;·&nbsp; macOS 27.3 and 27.4
 </p>
