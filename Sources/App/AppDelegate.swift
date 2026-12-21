@@ -3,6 +3,7 @@ import SwiftUI
 
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
+    private static func L(_ key: String) -> String { NSLocalizedString(key, comment: "Application menu") }
     private var settingsWindow: NSWindow?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
@@ -148,34 +149,34 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         main.addItem(appItem)
         let app = NSMenu(title: "Disbar")
         appItem.submenu = app
-        app.addItem(withTitle: "About Disbar", action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)), keyEquivalent: "")
-        app.addItem(withTitle: "Check for Updates…", action: #selector(AppDelegate.checkForUpdates(_:)), keyEquivalent: "")
+        app.addItem(withTitle: Self.L("About Disbar"), action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)), keyEquivalent: "")
+        app.addItem(withTitle: Self.L("Check for Updates…"), action: #selector(AppDelegate.checkForUpdates(_:)), keyEquivalent: "")
         app.addItem(.separator())
-        app.addItem(withTitle: "Settings…", action: #selector(AppDelegate.showSettings(_:)), keyEquivalent: ",")
-        app.addItem(withTitle: "Permissions…", action: #selector(AppDelegate.showPermissions(_:)), keyEquivalent: "")
+        app.addItem(withTitle: Self.L("Settings…"), action: #selector(AppDelegate.showSettings(_:)), keyEquivalent: ",")
+        app.addItem(withTitle: Self.L("Permissions…"), action: #selector(AppDelegate.showPermissions(_:)), keyEquivalent: "")
         app.addItem(.separator())
-        app.addItem(withTitle: "Uninstall Disbar…", action: #selector(AppDelegate.uninstall(_:)), keyEquivalent: "")
+        app.addItem(withTitle: Self.L("Uninstall Disbar…"), action: #selector(AppDelegate.uninstall(_:)), keyEquivalent: "")
         app.addItem(.separator())
-        app.addItem(withTitle: "Hide Disbar", action: #selector(NSApplication.hide(_:)), keyEquivalent: "h")
+        app.addItem(withTitle: Self.L("Hide Disbar"), action: #selector(NSApplication.hide(_:)), keyEquivalent: "h")
         app.addItem(.separator())
-        app.addItem(withTitle: "Quit Disbar", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        app.addItem(withTitle: Self.L("Quit Disbar"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
 
         let windowItem = NSMenuItem()
         main.addItem(windowItem)
-        let window = NSMenu(title: "Window")
+        let window = NSMenu(title: Self.L("Window"))
         windowItem.submenu = window
-        window.addItem(withTitle: "Close", action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
-        window.addItem(withTitle: "Minimize", action: #selector(NSWindow.performMiniaturize(_:)), keyEquivalent: "m")
+        window.addItem(withTitle: Self.L("Close"), action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
+        window.addItem(withTitle: Self.L("Minimize"), action: #selector(NSWindow.performMiniaturize(_:)), keyEquivalent: "m")
         NSApp.windowsMenu = window
 
         let helpItem = NSMenuItem()
         main.addItem(helpItem)
-        let help = NSMenu(title: "Help")
+        let help = NSMenu(title: Self.L("Help"))
         helpItem.submenu = help
-        help.addItem(withTitle: "Disbar Help", action: #selector(AppDelegate.openHelp(_:)), keyEquivalent: "?")
-        help.addItem(withTitle: "Release Notes", action: #selector(AppDelegate.openReleaseNotes(_:)), keyEquivalent: "")
+        help.addItem(withTitle: Self.L("Disbar Help"), action: #selector(AppDelegate.openHelp(_:)), keyEquivalent: "?")
+        help.addItem(withTitle: Self.L("Release Notes"), action: #selector(AppDelegate.openReleaseNotes(_:)), keyEquivalent: "")
         help.addItem(.separator())
-        help.addItem(withTitle: "Report an Issue…", action: #selector(AppDelegate.reportIssue(_:)), keyEquivalent: "")
+        help.addItem(withTitle: Self.L("Report an Issue…"), action: #selector(AppDelegate.reportIssue(_:)), keyEquivalent: "")
         NSApp.helpMenu = help
         return main
     }
