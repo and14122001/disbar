@@ -1,13 +1,11 @@
 import SwiftUI
 
-/// "Protection Override Indicator": the picture picker, who sees the indicator, and a footer
-/// explaining why the section is disabled when it is.
+/// Protection Override indicator picker and its explanatory footer.
 struct IndicatorSection: View {
     let model: AppModel
 
     var body: some View {
         Section {
-            // Animated where the change happens, so the Form slides rows in and out its own way.
             IndicatorPicker(selection: model.indicator) { indicator in
                 withAnimation { model.setIndicator(indicator) }
             }
@@ -28,7 +26,6 @@ struct IndicatorSection: View {
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
         }
-        // Without access to both settings files (or the private API), choices couldn't be applied.
         .disabled(!model.preferencesAccess || !model.controlCenterAccess || model.isUnsupported
                   || !ProtectionOverrideManager.isPrivateAPIAvailable)
     }
@@ -39,12 +36,16 @@ struct IndicatorSection: View {
     }
 
     private var indicatorFooter: String {
-        if !ProtectionOverrideManager.isPrivateAPIAvailable { return "Not supported on this version of macOS." }
-        if model.isUnsupported {
-            let version = ProcessInfo.processInfo.operatingSystemVersion
-            return "Disbar can't hide the menu bar icon on macOS \(version.majorVersion).\(version.minorVersion) yet."
+        if !ProtectionOverrideManager.isPrivateAPIAvailable {
+            return NSLocalizedString("Not supported on this version of macOS.", comment: "Indicator help")
         }
-        if !model.preferencesAccess || !model.controlCenterAccess { return "Allow access to Disbar's settings files to change this." }
-        return "The menu bar icon is what macOS shows when a Live Activity is hidden."
+        if model.isUnsupported {
+            let v = ProcessInfo.processInfo.operatingSystemVersion
+            return String(format: NSLocalizedString("Disbar can't hide the menu bar icon on macOS %lld.%lld yet.", comment: "Indicator help"), v.majorVersion, v.minorVersion)
+        }
+        if !model.preferencesAccess || !model.controlCenterAccess {
+            return NSLocalizedString("Allow access to Disbar's settings files to change this.", comment: "Indicator help")
+        }
+        return NSLocalizedString("The menu bar icon is what macOS shows when a Live Activity is hidden.", comment: "Indicator help")
     }
 }
