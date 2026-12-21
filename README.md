@@ -9,10 +9,12 @@
 </p>
 
 <p align="center">
-  <strong><a href="https://github.com/stuible/disbar/releases/latest">Download Disbar</a></strong>
+  <strong><a href="https://github.com/and14122001/disbar/releases/latest">Download Disbar</a></strong>
   &nbsp;·&nbsp; <a href="#install-with-homebrew">Install with Homebrew</a>
   &nbsp;·&nbsp; macOS 27.3 and 27.4
 </p>
+
+> **Traditional Chinese localization notice:** The Traditional Chinese UI and documentation in this fork are contributed by [and14122001](https://github.com/and14122001), with translation, code-editing, and documentation assistance from **OpenAI ChatGPT**. This is a community contribution, not an official translation and not work authored or released by the original project author [stuible](https://github.com/stuible). The original project remains at [stuible/disbar](https://github.com/stuible/disbar); its copyright and license remain governed by the original repository.
 
 <p align="center">
   <picture>
