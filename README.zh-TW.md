@@ -6,6 +6,18 @@ Disbar 可控制 macOS 27.3 以上版本中，App 使用「系統與 App 保護�
 
 [下載最新版](https://github.com/and14122001/disbar/releases/latest) · Apple Silicon · macOS 27.3+
 
+## 繁體中文化聲明
+
+本繁體中文介面與文件由 [and14122001](https://github.com/and14122001) 貢獻，使用 **OpenAI ChatGPT 輔助翻譯、程式碼修改及文件整理**，並由貢獻者進行檢查與本機實際測試。
+
+**本中文化不是原始專案作者製作，也不是原作者發布的官方翻譯。** Disbar 原始專案由 [stuible](https://github.com/stuible) 開發；本倉庫是其 Fork，中文化屬於獨立的社群貢獻。
+
+- 原始專案作者：[stuible](https://github.com/stuible)
+- 原始專案：[stuible/disbar](https://github.com/stuible/disbar)
+- 繁體中文化貢獻者：[and14122001](https://github.com/and14122001)
+- AI 輔助工具：OpenAI ChatGPT
+- 原始專案的著作權及授權仍依原始倉庫聲明。
+
 ## 功能
 
 - 指示器可設為「無」、「選單列圖示」或「即時動態」。
