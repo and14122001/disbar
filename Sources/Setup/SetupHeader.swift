@@ -14,9 +14,9 @@ struct SetupHeader: View {
                     .frame(width: iconSize, height: iconSize)
                     .accessibilityHidden(true)
             }
-            Text(NSLocalizedString(title, comment: "Setup heading"))
+            Text(title)
                 .font(.title.bold())
-            Text(NSLocalizedString(subtitle, comment: "Setup description"))
+            Text(subtitle)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
