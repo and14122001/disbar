@@ -5,6 +5,7 @@ struct ChooseStep: View {
     @Bindable var model: AppModel
     let onBack: () -> Void
     let onDone: () -> Void
+
     @State private var indicator = Indicator.none
     @State private var audience = IndicatorAudience.untrustedApps
     @State private var openAtLogin = true
@@ -44,6 +45,8 @@ struct ChooseStep: View {
             .fitToContent()
             SetupFooter(step: .choose, primary: "Done", onBack: onBack) {
                 model.setOpenAtLogin(openAtLogin)
+                // Saved before onboarding completes (which starts background work), so nothing runs
+                // with the defaults first.
                 model.apply(indicator, audience)
                 MenuBarHidingManager.shared.hasCompletedOnboarding = true
                 onDone()
@@ -60,10 +63,14 @@ struct ChooseStep: View {
 
     private var footer: LocalizedStringKey {
         switch (indicator, audience) {
-        case (.none, _): "Nothing appears when an app uses Protection Override. Recommended."
-        case (_, .untrustedApps): "Apps show up in the Disbar window once they use Protection Override. Turn them on there to trust them."
-        case (.menuBarIcon, .allApps): "Live Activities stay hidden, and the menu bar icon appears for every app."
-        case (.liveActivity, .allApps): "Disbar leaves the Live Activity as macOS shows it."
+        case (.none, _):
+            "Nothing appears when an app uses Protection Override. Recommended."
+        case (_, .untrustedApps):
+            "Apps show up in the Disbar window once they use Protection Override. Turn them on there to trust them."
+        case (.menuBarIcon, .allApps):
+            "Live Activities stay hidden, and the menu bar icon appears for every app."
+        case (.liveActivity, .allApps):
+            "Disbar leaves the Live Activity as macOS shows it."
         }
     }
 }
