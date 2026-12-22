@@ -1645,6 +1645,16 @@
           }
         }
       }
+    },
+    "macOS shows a Live Activity and a menu bar icon whenever an app uses System & App Protection Override. Disbar keeps them out of your way.": {
+      "localizations": {
+        "zh-Hant-TW": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "當 App 使用「覆蓋系統與 App 防護」時，macOS 會顯示即時動態和選單列圖示。Disbar 會將它們隱藏，避免干擾。"
+          }
+        }
+      }
     }
   },
   "version": "1.0"
