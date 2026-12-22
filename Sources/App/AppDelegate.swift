@@ -3,7 +3,6 @@ import SwiftUI
 
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
-    private static func L(_ key: String) -> String { NSLocalizedString(key, comment: "Application menu") }
     private var settingsWindow: NSWindow?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
@@ -149,34 +148,34 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         main.addItem(appItem)
         let app = NSMenu(title: "Disbar")
         appItem.submenu = app
-        app.addItem(withTitle: Self.L("About Disbar"), action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)), keyEquivalent: "")
-        app.addItem(withTitle: Self.L("Check for Updates…"), action: #selector(AppDelegate.checkForUpdates(_:)), keyEquivalent: "")
+        app.addItem(withTitle: String(localized: "About Disbar", comment: "Application menu"), action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)), keyEquivalent: "")
+        app.addItem(withTitle: String(localized: "Check for Updates…", comment: "Application menu"), action: #selector(AppDelegate.checkForUpdates(_:)), keyEquivalent: "")
         app.addItem(.separator())
-        app.addItem(withTitle: Self.L("Settings…"), action: #selector(AppDelegate.showSettings(_:)), keyEquivalent: ",")
-        app.addItem(withTitle: Self.L("Permissions…"), action: #selector(AppDelegate.showPermissions(_:)), keyEquivalent: "")
+        app.addItem(withTitle: String(localized: "Settings…", comment: "Application menu"), action: #selector(AppDelegate.showSettings(_:)), keyEquivalent: ",")
+        app.addItem(withTitle: String(localized: "Permissions…", comment: "Application menu"), action: #selector(AppDelegate.showPermissions(_:)), keyEquivalent: "")
         app.addItem(.separator())
-        app.addItem(withTitle: Self.L("Uninstall Disbar…"), action: #selector(AppDelegate.uninstall(_:)), keyEquivalent: "")
+        app.addItem(withTitle: String(localized: "Uninstall Disbar…", comment: "Application menu"), action: #selector(AppDelegate.uninstall(_:)), keyEquivalent: "")
         app.addItem(.separator())
-        app.addItem(withTitle: Self.L("Hide Disbar"), action: #selector(NSApplication.hide(_:)), keyEquivalent: "h")
+        app.addItem(withTitle: String(localized: "Hide Disbar", comment: "Application menu"), action: #selector(NSApplication.hide(_:)), keyEquivalent: "h")
         app.addItem(.separator())
-        app.addItem(withTitle: Self.L("Quit Disbar"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        app.addItem(withTitle: String(localized: "Quit Disbar", comment: "Application menu"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
 
         let windowItem = NSMenuItem()
         main.addItem(windowItem)
-        let window = NSMenu(title: Self.L("Window"))
+        let window = NSMenu(title: String(localized: "Window", comment: "Application menu"))
         windowItem.submenu = window
-        window.addItem(withTitle: Self.L("Close"), action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
-        window.addItem(withTitle: Self.L("Minimize"), action: #selector(NSWindow.performMiniaturize(_:)), keyEquivalent: "m")
+        window.addItem(withTitle: String(localized: "Close", comment: "Application menu"), action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
+        window.addItem(withTitle: String(localized: "Minimize", comment: "Application menu"), action: #selector(NSWindow.performMiniaturize(_:)), keyEquivalent: "m")
         NSApp.windowsMenu = window
 
         let helpItem = NSMenuItem()
         main.addItem(helpItem)
-        let help = NSMenu(title: Self.L("Help"))
+        let help = NSMenu(title: String(localized: "Help", comment: "Application menu"))
         helpItem.submenu = help
-        help.addItem(withTitle: Self.L("Disbar Help"), action: #selector(AppDelegate.openHelp(_:)), keyEquivalent: "?")
-        help.addItem(withTitle: Self.L("Release Notes"), action: #selector(AppDelegate.openReleaseNotes(_:)), keyEquivalent: "")
+        help.addItem(withTitle: String(localized: "Disbar Help", comment: "Application menu"), action: #selector(AppDelegate.openHelp(_:)), keyEquivalent: "?")
+        help.addItem(withTitle: String(localized: "Release Notes", comment: "Application menu"), action: #selector(AppDelegate.openReleaseNotes(_:)), keyEquivalent: "")
         help.addItem(.separator())
-        help.addItem(withTitle: Self.L("Report an Issue…"), action: #selector(AppDelegate.reportIssue(_:)), keyEquivalent: "")
+        help.addItem(withTitle: String(localized: "Report an Issue…", comment: "Application menu"), action: #selector(AppDelegate.reportIssue(_:)), keyEquivalent: "")
         NSApp.helpMenu = help
         return main
     }
