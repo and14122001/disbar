@@ -3,7 +3,7 @@
   "strings": {
     "General": {
       "localizations": {
-        "zh-Hant": {
+        "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
             "value": "一般"
@@ -13,7 +13,7 @@
     },
     "Open at login": {
       "localizations": {
-        "zh-Hant": {
+        "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
             "value": "登入時開啟"
@@ -23,7 +23,7 @@
     },
     "Allow Disbar in Login Items.": {
       "localizations": {
-        "zh-Hant": {
+        "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
             "value": "請在「登入項目」中允許 Disbar。"
@@ -33,7 +33,7 @@
     },
     "Settings file access": {
       "localizations": {
-        "zh-Hant": {
+        "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
             "value": "設定檔案存取權限"
@@ -43,7 +43,7 @@
     },
     "Protection Override": {
       "localizations": {
-        "zh-Hant": {
+        "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
             "value": "系統與 App 保護覆寫"
@@ -53,7 +53,7 @@
     },
     "Protection Override Indicator": {
       "localizations": {
-        "zh-Hant": {
+        "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
             "value": "保護覆寫指示器"
@@ -63,7 +63,7 @@
     },
     "Show it for": {
       "localizations": {
-        "zh-Hant": {
+        "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
             "value": "顯示對象"
@@ -73,7 +73,7 @@
     },
     "Trusted apps, listed below, never show it.": {
       "localizations": {
-        "zh-Hant": {
+        "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
             "value": "下方列出的受信任 App 不會顯示指示器。"
@@ -83,7 +83,7 @@
     },
     "Not supported on this version of macOS.": {
       "localizations": {
-        "zh-Hant": {
+        "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
             "value": "此 macOS 版本不支援。"
@@ -93,7 +93,7 @@
     },
     "Allow access to Disbar's settings files to change this.": {
       "localizations": {
-        "zh-Hant": {
+        "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
             "value": "允許 Disbar 存取設定檔案後，才能變更此設定。"
@@ -103,7 +103,7 @@
     },
     "The menu bar icon is what macOS shows when a Live Activity is hidden.": {
       "localizations": {
-        "zh-Hant": {
+        "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
             "value": "隱藏即時動態後，macOS 會改為顯示選單列圖示。"
@@ -113,7 +113,7 @@
     },
     "Trusted Apps": {
       "localizations": {
-        "zh-Hant": {
+        "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
             "value": "受信任的 App"
@@ -123,7 +123,7 @@
     },
     "Turn an app on to trust it. Trusted apps never show an indicator.": {
       "localizations": {
-        "zh-Hant": {
+        "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
             "value": "開啟 App 開關即可將其設為受信任。受信任的 App 永遠不會顯示指示器。"
@@ -133,7 +133,7 @@
     },
     "Trust new apps automatically": {
       "localizations": {
-        "zh-Hant": {
+        "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
             "value": "自動信任新 App"
@@ -143,7 +143,7 @@
     },
     "Remove from List": {
       "localizations": {
-        "zh-Hant": {
+        "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
             "value": "從清單移除"
@@ -153,7 +153,7 @@
     },
     "Using Protection Override now": {
       "localizations": {
-        "zh-Hant": {
+        "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
             "value": "目前正在使用保護覆寫"
@@ -163,7 +163,7 @@
     },
     "Last used %@": {
       "localizations": {
-        "zh-Hant": {
+        "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
             "value": "上次使用：%@"
@@ -173,7 +173,7 @@
     },
     "Menu Bar Icon": {
       "localizations": {
-        "zh-Hant": {
+        "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
             "value": "選單列圖示"
@@ -183,7 +183,7 @@
     },
     "Live Activity": {
       "localizations": {
-        "zh-Hant": {
+        "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
             "value": "即時動態"
@@ -193,7 +193,7 @@
     },
     "None": {
       "localizations": {
-        "zh-Hant": {
+        "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
             "value": "無"
@@ -203,7 +203,7 @@
     },
     "All Apps": {
       "localizations": {
-        "zh-Hant": {
+        "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
             "value": "所有 App"
@@ -213,7 +213,7 @@
     },
     "Untrusted Apps": {
       "localizations": {
-        "zh-Hant": {
+        "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
             "value": "未受信任的 App"
@@ -223,7 +223,7 @@
     },
     "Welcome to Disbar": {
       "localizations": {
-        "zh-Hant": {
+        "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
             "value": "歡迎使用 Disbar"
@@ -233,7 +233,7 @@
     },
     "Choose what you see": {
       "localizations": {
-        "zh-Hant": {
+        "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
             "value": "選擇要顯示的項目"
@@ -243,7 +243,7 @@
     },
     "Nothing, the menu bar icon, or the Live Activity when an app takes control.": {
       "localizations": {
-        "zh-Hant": {
+        "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
             "value": "App 取得控制權時，可選擇不顯示任何項目、顯示選單列圖示，或顯示即時動態。"
@@ -253,7 +253,7 @@
     },
     "Trust the apps you use": {
       "localizations": {
-        "zh-Hant": {
+        "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
             "value": "信任常用的 App"
@@ -263,7 +263,7 @@
     },
     "Only apps you haven't trusted show an indicator. Your choice stays after restarts.": {
       "localizations": {
-        "zh-Hant": {
+        "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
             "value": "只有未受信任的 App 會顯示指示器。重新啟動後仍會保留設定。"
@@ -273,7 +273,7 @@
     },
     "Keep your Mac protected": {
       "localizations": {
-        "zh-Hant": {
+        "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
             "value": "維持 Mac 的安全防護"
@@ -283,7 +283,7 @@
     },
     "Nothing is disabled. Turn Disbar off and everything comes back.": {
       "localizations": {
-        "zh-Hant": {
+        "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
             "value": "不會停用任何系統防護。關閉 Disbar 後，所有項目都會恢復。"
@@ -293,7 +293,7 @@
     },
     "Allow Access": {
       "localizations": {
-        "zh-Hant": {
+        "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
             "value": "允許存取"
@@ -303,7 +303,7 @@
     },
     "Menu bar settings": {
       "localizations": {
-        "zh-Hant": {
+        "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
             "value": "選單列設定"
@@ -313,7 +313,7 @@
     },
     "Live Activity settings": {
       "localizations": {
-        "zh-Hant": {
+        "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
             "value": "即時動態設定"
@@ -323,7 +323,7 @@
     },
     "Allow…": {
       "localizations": {
-        "zh-Hant": {
+        "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
             "value": "允許⋯"
@@ -333,7 +333,7 @@
     },
     "Back": {
       "localizations": {
-        "zh-Hant": {
+        "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
             "value": "返回"
@@ -343,7 +343,7 @@
     },
     "Continue": {
       "localizations": {
-        "zh-Hant": {
+        "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
             "value": "繼續"
@@ -353,7 +353,7 @@
     },
     "Done": {
       "localizations": {
-        "zh-Hant": {
+        "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
             "value": "完成"
@@ -363,7 +363,7 @@
     },
     "Closing this window keeps Disbar running in the background.": {
       "localizations": {
-        "zh-Hant": {
+        "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
             "value": "關閉此視窗後，Disbar 會繼續在背景執行。"
@@ -373,7 +373,7 @@
     },
     "Closing this window quits Disbar.": {
       "localizations": {
-        "zh-Hant": {
+        "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
             "value": "關閉此視窗會結束 Disbar。"
@@ -383,7 +383,7 @@
     },
     "Disbar enabled": {
       "localizations": {
-        "zh-Hant": {
+        "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
             "value": "Disbar 已啟用"
@@ -393,7 +393,7 @@
     },
     "Disbar disabled": {
       "localizations": {
-        "zh-Hant": {
+        "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
             "value": "Disbar 已停用"
@@ -403,7 +403,7 @@
     },
     "Disbar needs attention": {
       "localizations": {
-        "zh-Hant": {
+        "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
             "value": "Disbar 需要處理"
@@ -413,7 +413,7 @@
     },
     "Disbar needs access": {
       "localizations": {
-        "zh-Hant": {
+        "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
             "value": "Disbar 需要存取權限"
@@ -423,7 +423,7 @@
     },
     "Check for Updates…": {
       "localizations": {
-        "zh-Hant": {
+        "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
             "value": "檢查更新⋯"
@@ -433,7 +433,7 @@
     },
     "Allow Access…": {
       "localizations": {
-        "zh-Hant": {
+        "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
             "value": "允許存取⋯"
@@ -443,7 +443,7 @@
     },
     "Try Again": {
       "localizations": {
-        "zh-Hant": {
+        "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
             "value": "重試"
@@ -453,7 +453,7 @@
     },
     "Open Login Items…": {
       "localizations": {
-        "zh-Hant": {
+        "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
             "value": "開啟「登入項目」⋯"
@@ -463,7 +463,7 @@
     },
     "Applying your change…": {
       "localizations": {
-        "zh-Hant": {
+        "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
             "value": "正在套用變更⋯"
@@ -473,7 +473,7 @@
     },
     "Show it for:": {
       "localizations": {
-        "zh-Hant": {
+        "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
             "value": "顯示對象："
@@ -483,7 +483,7 @@
     },
     "Choose What You See": {
       "localizations": {
-        "zh-Hant": {
+        "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
             "value": "選擇顯示方式"
@@ -493,7 +493,7 @@
     },
     "You can change this any time from the Disbar window.": {
       "localizations": {
-        "zh-Hant": {
+        "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
             "value": "之後可隨時在 Disbar 視窗中變更。"
@@ -503,7 +503,7 @@
     },
     "Keeps your choice in place after you restart.": {
       "localizations": {
-        "zh-Hant": {
+        "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
             "value": "重新啟動 Mac 後仍會保留此設定。"
@@ -513,7 +513,7 @@
     },
     "Apps you trust stay quiet.": {
       "localizations": {
-        "zh-Hant": {
+        "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
             "value": "受信任的 App 不會顯示指示器。"
@@ -523,7 +523,7 @@
     },
     "Nothing appears when an app uses Protection Override. Recommended.": {
       "localizations": {
-        "zh-Hant": {
+        "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
             "value": "App 使用保護覆寫時不顯示任何項目。建議選擇此設定。"
@@ -533,7 +533,7 @@
     },
     "Apps show up in the Disbar window once they use Protection Override. Turn them on there to trust them.": {
       "localizations": {
-        "zh-Hant": {
+        "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
             "value": "App 使用保護覆寫後會出現在 Disbar 視窗中。開啟該 App 的開關即可將其設為受信任。"
@@ -543,7 +543,7 @@
     },
     "Live Activities stay hidden, and the menu bar icon appears for every app.": {
       "localizations": {
-        "zh-Hant": {
+        "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
             "value": "隱藏即時動態，並為所有 App 顯示選單列圖示。"
@@ -553,7 +553,7 @@
     },
     "Disbar leaves the Live Activity as macOS shows it.": {
       "localizations": {
-        "zh-Hant": {
+        "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
             "value": "Disbar 保留 macOS 預設的即時動態顯示方式。"
@@ -563,7 +563,7 @@
     },
     "Step %lld of 3": {
       "localizations": {
-        "zh-Hant": {
+        "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
             "value": "第 %lld 步，共 3 步"
@@ -573,7 +573,7 @@
     },
     "Waiting for access…": {
       "localizations": {
-        "zh-Hant": {
+        "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
             "value": "正在等待存取權限⋯"
@@ -583,7 +583,7 @@
     },
     "Add App": {
       "localizations": {
-        "zh-Hant": {
+        "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
             "value": "加入 App"
@@ -593,7 +593,7 @@
     },
     "Remove App": {
       "localizations": {
-        "zh-Hant": {
+        "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
             "value": "移除 App"
@@ -603,7 +603,7 @@
     },
     "Allowed": {
       "localizations": {
-        "zh-Hant": {
+        "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
             "value": "已允許"
@@ -613,7 +613,7 @@
     },
     "Off": {
       "localizations": {
-        "zh-Hant": {
+        "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
             "value": "關閉"
@@ -623,7 +623,7 @@
     },
     "Incomplete": {
       "localizations": {
-        "zh-Hant": {
+        "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
             "value": "未完成"
@@ -633,7 +633,7 @@
     },
     "Open Settings…": {
       "localizations": {
-        "zh-Hant": {
+        "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
             "value": "開啟系統設定⋯"
@@ -643,7 +643,7 @@
     },
     "System & App Protection Override": {
       "localizations": {
-        "zh-Hant": {
+        "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
             "value": "系統與 App 保護覆寫"
@@ -653,7 +653,7 @@
     },
     "Recommended. Lets Disbar confirm the menu bar icon is gone.": {
       "localizations": {
-        "zh-Hant": {
+        "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
             "value": "建議啟用。讓 Disbar 確認選單列圖示已隱藏。"
@@ -663,7 +663,7 @@
     },
     "Click **Open Settings…**": {
       "localizations": {
-        "zh-Hant": {
+        "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
             "value": "點選 **開啟系統設定⋯**"
@@ -673,7 +673,7 @@
     },
     "Click **+** below the list, choose **Disbar**, then click **Add**.": {
       "localizations": {
-        "zh-Hant": {
+        "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
             "value": "點選清單下方的 **＋**，選擇 **Disbar**，再點選 **加入**。"
@@ -683,7 +683,7 @@
     },
     "Click **OK** next to each item, then **Allow System & App Protection Override**.": {
       "localizations": {
-        "zh-Hant": {
+        "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
             "value": "逐一點選各項目旁的 **好**，再啟用 **允許系統與 App 保護覆寫**。"
@@ -693,7 +693,7 @@
     },
     "Enter your password if asked.": {
       "localizations": {
-        "zh-Hant": {
+        "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
             "value": "如系統要求，請輸入密碼。"
@@ -703,7 +703,7 @@
     },
     "Disbar changes nothing else in these files or anywhere else, and nothing leaves your Mac. You can remove access in System Settings › Privacy & Security.": {
       "localizations": {
-        "zh-Hant": {
+        "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
             "value": "Disbar 不會變更這些檔案中的其他內容，也不會變更其他系統設定；資料不會離開 Mac。可在「系統設定 › 隱私權與安全性」撤銷存取權限。"
@@ -713,7 +713,7 @@
     },
     "Click **Open Full Disk Access Settings…** below, then **Full Disk Access**.": {
       "localizations": {
-        "zh-Hant": {
+        "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
             "value": "點選下方的 **開啟完整磁碟存取權限設定⋯**，再選擇 **完整磁碟存取權限**。"
@@ -723,7 +723,7 @@
     },
     "Click **+**, choose **Disbar**, then click **Add**.": {
       "localizations": {
-        "zh-Hant": {
+        "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
             "value": "點選 **＋**，選擇 **Disbar**，再點選 **加入**。"
@@ -733,7 +733,7 @@
     },
     "Click **Bypass System Protections**, then **OK** next to each item and **Turn On Full Disk Access**.": {
       "localizations": {
-        "zh-Hant": {
+        "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
             "value": "點選 **略過系統保護**，逐一點選各項目旁的 **好**，再啟用 **完整磁碟存取權限**。"
@@ -743,7 +743,7 @@
     },
     "Enter your password and click **Modify Settings**.": {
       "localizations": {
-        "zh-Hant": {
+        "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
             "value": "輸入密碼，再點選 **修改設定**。"
@@ -753,7 +753,7 @@
     },
     "Can’t select a file? Use Full Disk Access instead": {
       "localizations": {
-        "zh-Hant": {
+        "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
             "value": "無法選取檔案？改用完整磁碟存取權限"
@@ -763,7 +763,7 @@
     },
     "Open Full Disk Access Settings…": {
       "localizations": {
-        "zh-Hant": {
+        "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
             "value": "開啟完整磁碟存取權限設定⋯"
@@ -773,7 +773,7 @@
     },
     "Settings…": {
       "localizations": {
-        "zh-Hant": {
+        "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
             "value": "設定⋯"
@@ -783,7 +783,7 @@
     },
     "Permissions…": {
       "localizations": {
-        "zh-Hant": {
+        "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
             "value": "權限⋯"
@@ -793,7 +793,7 @@
     },
     "About Disbar": {
       "localizations": {
-        "zh-Hant": {
+        "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
             "value": "關於 Disbar"
@@ -803,7 +803,7 @@
     },
     "Uninstall Disbar…": {
       "localizations": {
-        "zh-Hant": {
+        "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
             "value": "解除安裝 Disbar⋯"
@@ -813,7 +813,7 @@
     },
     "Hide Disbar": {
       "localizations": {
-        "zh-Hant": {
+        "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
             "value": "隱藏 Disbar"
@@ -823,7 +823,7 @@
     },
     "Quit Disbar": {
       "localizations": {
-        "zh-Hant": {
+        "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
             "value": "結束 Disbar"
@@ -833,7 +833,7 @@
     },
     "Window": {
       "localizations": {
-        "zh-Hant": {
+        "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
             "value": "視窗"
@@ -843,7 +843,7 @@
     },
     "Close": {
       "localizations": {
-        "zh-Hant": {
+        "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
             "value": "關閉"
@@ -853,7 +853,7 @@
     },
     "Minimize": {
       "localizations": {
-        "zh-Hant": {
+        "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
             "value": "最小化"
@@ -863,7 +863,7 @@
     },
     "Help": {
       "localizations": {
-        "zh-Hant": {
+        "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
             "value": "輔助說明"
@@ -873,7 +873,7 @@
     },
     "Disbar Help": {
       "localizations": {
-        "zh-Hant": {
+        "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
             "value": "Disbar 說明"
@@ -883,7 +883,7 @@
     },
     "Release Notes": {
       "localizations": {
-        "zh-Hant": {
+        "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
             "value": "版本資訊"
@@ -893,7 +893,7 @@
     },
     "Report an Issue…": {
       "localizations": {
-        "zh-Hant": {
+        "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
             "value": "回報問題⋯"
@@ -903,7 +903,7 @@
     },
     "macOS %lld.%lld isn't supported yet": {
       "localizations": {
-        "zh-Hant": {
+        "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
             "value": "目前尚未支援 macOS %lld.%lld"
@@ -913,7 +913,7 @@
     },
     "Disbar can't hide the menu bar icon here. An update is on the way.": {
       "localizations": {
-        "zh-Hant": {
+        "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
             "value": "Disbar 暫時無法在此版本隱藏選單列圖示。支援更新即將推出。"
@@ -923,7 +923,7 @@
     },
     "Disbar lost access to its settings files, so the icon may come back.": {
       "localizations": {
-        "zh-Hant": {
+        "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
             "value": "Disbar 無法存取設定檔案，因此圖示可能再次出現。"
@@ -933,7 +933,7 @@
     },
     "The Live Activity can't be hidden": {
       "localizations": {
-        "zh-Hant": {
+        "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
             "value": "無法隱藏即時動態"
@@ -943,7 +943,7 @@
     },
     "Allow access to the Live Activity settings so Disbar can save this.": {
       "localizations": {
-        "zh-Hant": {
+        "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
             "value": "請允許存取即時動態設定，Disbar 才能儲存此變更。"
@@ -953,7 +953,7 @@
     },
     "The menu bar icon can't be hidden": {
       "localizations": {
-        "zh-Hant": {
+        "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
             "value": "無法隱藏選單列圖示"
@@ -963,7 +963,7 @@
     },
     "Allow access to the menu bar settings so Disbar can change it.": {
       "localizations": {
-        "zh-Hant": {
+        "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
             "value": "請允許存取選單列設定，Disbar 才能變更此項目。"
@@ -973,7 +973,7 @@
     },
     "Allow access to both settings files to change what you see.": {
       "localizations": {
-        "zh-Hant": {
+        "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
             "value": "請允許存取兩個設定檔案，才能變更顯示方式。"
@@ -983,7 +983,7 @@
     },
     "Allow Protection Override so Disbar can check the menu bar directly.": {
       "localizations": {
-        "zh-Hant": {
+        "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
             "value": "請允許系統與 App 保護覆寫，讓 Disbar 直接檢查選單列。"
@@ -993,7 +993,7 @@
     },
     "The menu bar icon is still showing. Disbar couldn't remove it and will keep trying every few minutes.": {
       "localizations": {
-        "zh-Hant": {
+        "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
             "value": "選單列圖示仍然顯示。Disbar 尚未能移除圖示，會每隔幾分鐘重試。"
@@ -1003,7 +1003,7 @@
     },
     "Open at login needs approval": {
       "localizations": {
-        "zh-Hant": {
+        "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
             "value": "登入時開啟需要核准"
@@ -1013,7 +1013,7 @@
     },
     "Allow Disbar in Login Items so it keeps working after a restart.": {
       "localizations": {
-        "zh-Hant": {
+        "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
             "value": "請在「登入項目」中允許 Disbar，讓它在重新啟動後繼續運作。"
@@ -1023,7 +1023,7 @@
     },
     "Disbar hides the menu bar icon automatically, but can't confirm it's gone without Protection Override.": {
       "localizations": {
-        "zh-Hant": {
+        "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
             "value": "Disbar 會自動隱藏選單列圖示，但未啟用保護覆寫時，無法確認圖示是否已消失。"
@@ -1033,7 +1033,7 @@
     },
     "Allow Protection Override…": {
       "localizations": {
-        "zh-Hant": {
+        "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
             "value": "允許系統與 App 保護覆寫⋯"
@@ -1043,7 +1043,7 @@
     },
     "Live Activities and the menu bar icon are hidden.": {
       "localizations": {
-        "zh-Hant": {
+        "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
             "value": "即時動態與選單列圖示皆已隱藏。"
@@ -1053,7 +1053,7 @@
     },
     "Live Activities are hidden. Apps show the menu bar icon instead.": {
       "localizations": {
-        "zh-Hant": {
+        "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
             "value": "即時動態已隱藏，改為顯示選單列圖示。"
@@ -1063,7 +1063,7 @@
     },
     "Trusted apps stay quiet. Other apps show the menu bar icon.": {
       "localizations": {
-        "zh-Hant": {
+        "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
             "value": "受信任的 App 不會顯示指示器；其他 App 會顯示選單列圖示。"
@@ -1073,7 +1073,7 @@
     },
     "Trusted apps stay quiet. Other apps show the Live Activity.": {
       "localizations": {
-        "zh-Hant": {
+        "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
             "value": "受信任的 App 不會顯示指示器；其他 App 會顯示即時動態。"
@@ -1083,7 +1083,7 @@
     },
     "Hiding the menu bar icon in the background…": {
       "localizations": {
-        "zh-Hant": {
+        "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
             "value": "正在背景隱藏選單列圖示⋯"
@@ -1093,7 +1093,7 @@
     },
     "Disbar can't hide the menu bar icon on macOS %lld.%lld yet.": {
       "localizations": {
-        "zh-Hant": {
+        "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
             "value": "Disbar 尚無法在 macOS %lld.%lld 隱藏選單列圖示。"
@@ -1103,7 +1103,7 @@
     },
     "Uninstall Disbar?": {
       "localizations": {
-        "zh-Hant": {
+        "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
             "value": "要解除安裝 Disbar 嗎？"
@@ -1113,7 +1113,7 @@
     },
     "Disbar will put the Protection Override menu bar icon and Live Activities back the way macOS had them, remove itself from Login Items, and move itself to the Trash.\n\nYou can also remove Disbar’s file access and System & App Protection Override in System Settings › Privacy & Security afterwards.": {
       "localizations": {
-        "zh-Hant": {
+        "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
             "value": "Disbar 將還原 macOS 原本的保護覆寫選單列圖示與即時動態、從「登入項目」移除自身，並將 App 移至垃圾桶。\n\n之後也可在「系統設定 › 隱私權與安全性」撤銷 Disbar 的檔案存取權限及系統與 App 保護覆寫權限。"
@@ -1123,7 +1123,7 @@
     },
     "Uninstall": {
       "localizations": {
-        "zh-Hant": {
+        "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
             "value": "解除安裝"
@@ -1133,7 +1133,7 @@
     },
     "Cancel": {
       "localizations": {
-        "zh-Hant": {
+        "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
             "value": "取消"
@@ -1143,7 +1143,7 @@
     },
     "Could not restore all settings": {
       "localizations": {
-        "zh-Hant": {
+        "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
             "value": "無法還原所有設定"
@@ -1153,7 +1153,7 @@
     },
     "Check Disbar’s access to its settings files, then reopen Disbar and try uninstalling again. Your saved settings have been kept.": {
       "localizations": {
-        "zh-Hant": {
+        "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
             "value": "請檢查 Disbar 是否能存取設定檔案，重新開啟 Disbar 後再試一次解除安裝。已保留原有設定。"
@@ -1163,7 +1163,7 @@
     },
     "Settings were restored, but Disbar couldn’t be moved to the Trash": {
       "localizations": {
-        "zh-Hant": {
+        "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
             "value": "設定已還原，但無法將 Disbar 移至垃圾桶"
@@ -1173,7 +1173,7 @@
     },
     "Drag Disbar to the Trash in Finder to finish uninstalling.\n\n%@": {
       "localizations": {
-        "zh-Hant": {
+        "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
             "value": "請在 Finder 中將 Disbar 拖移至垃圾桶，以完成解除安裝。\n\n%@"
@@ -1183,7 +1183,7 @@
     },
     "Move Disbar to your Applications folder?": {
       "localizations": {
-        "zh-Hant": {
+        "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
             "value": "要將 Disbar 移至「應用程式」資料夾嗎？"
@@ -1193,7 +1193,7 @@
     },
     "macOS only lets Disbar keep its permissions and start at login when it runs from Applications. Disbar will move itself and reopen.": {
       "localizations": {
-        "zh-Hant": {
+        "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
             "value": "只有從「應用程式」資料夾執行 Disbar，macOS 才能保留其權限及登入時啟動設定。Disbar 將自行移動並重新開啟。"
@@ -1203,7 +1203,7 @@
     },
     "Move to Applications": {
       "localizations": {
-        "zh-Hant": {
+        "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
             "value": "移至「應用程式」"
@@ -1213,7 +1213,7 @@
     },
     "Quit": {
       "localizations": {
-        "zh-Hant": {
+        "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
             "value": "結束"
@@ -1223,7 +1223,7 @@
     },
     "Couldn’t move Disbar": {
       "localizations": {
-        "zh-Hant": {
+        "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
             "value": "無法移動 Disbar"
@@ -1233,7 +1233,7 @@
     },
     "Please drag Disbar into your Applications folder in Finder, then open it from there.\n\n%@": {
       "localizations": {
-        "zh-Hant": {
+        "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
             "value": "請在 Finder 中將 Disbar 拖入「應用程式」資料夾，再從該處開啟。\n\n%@"
@@ -1243,7 +1243,7 @@
     },
     "Allow": {
       "localizations": {
-        "zh-Hant": {
+        "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
             "value": "允許"
@@ -1253,7 +1253,7 @@
     },
     "Allow Access to Menu Bar Settings": {
       "localizations": {
-        "zh-Hant": {
+        "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
             "value": "允許存取選單列設定"
@@ -1263,7 +1263,7 @@
     },
     "Click Allow to choose this “Preferences” folder. Disbar changes only Control Center’s menu bar list.": {
       "localizations": {
-        "zh-Hant": {
+        "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
             "value": "點選「允許」以選取此「Preferences」資料夾。Disbar 只會變更控制中心的選單列清單。"
@@ -1273,7 +1273,7 @@
     },
     "Allow Access to Live Activity Settings": {
       "localizations": {
-        "zh-Hant": {
+        "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
             "value": "允許存取即時動態設定"
@@ -1283,7 +1283,7 @@
     },
     "Select “com.apple.universalaccess.plist”, then click Allow.": {
       "localizations": {
-        "zh-Hant": {
+        "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
             "value": "選取「com.apple.universalaccess.plist」，再點選「允許」。"
@@ -1293,7 +1293,7 @@
     },
     "Choose an app to trust. Trusted apps never show an indicator.": {
       "localizations": {
-        "zh-Hant": {
+        "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
             "value": "選擇要信任的 App。受信任的 App 不會顯示指示器。"
@@ -1303,7 +1303,7 @@
     },
     "Add": {
       "localizations": {
-        "zh-Hant": {
+        "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
             "value": "加入"
@@ -1313,7 +1313,7 @@
     },
     "Hiding the menu bar icon… macOS is showing it right now.": {
       "localizations": {
-        "zh-Hant": {
+        "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
             "value": "正在隱藏選單列圖示⋯macOS 目前仍顯示該圖示。"
@@ -1323,7 +1323,7 @@
     },
     "Disbar tried removing the menu bar icon, but macOS never reported it gone. Allow Protection Override so Disbar can check the menu bar directly.": {
       "localizations": {
-        "zh-Hant": {
+        "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
             "value": "Disbar 已嘗試移除選單列圖示，但 macOS 始終未回報圖示已消失。請允許系統與 App 保護覆寫，讓 Disbar 能直接檢查選單列。"
@@ -1333,7 +1333,7 @@
     },
     "%@ isn't trusted, but no indicator is shown.": {
       "localizations": {
-        "zh-Hant": {
+        "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
             "value": "%@ 尚未受信任，但目前不會顯示任何指示器。"
@@ -1343,7 +1343,7 @@
     },
     "%@ isn't trusted, so the menu bar icon is showing.": {
       "localizations": {
-        "zh-Hant": {
+        "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
             "value": "%@ 尚未受信任，因此目前顯示選單列圖示。"
@@ -1353,7 +1353,7 @@
     },
     "%@ isn't trusted, so the Live Activity is showing.": {
       "localizations": {
-        "zh-Hant": {
+        "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
             "value": "%@ 尚未受信任，因此目前顯示即時動態。"
@@ -1392,7 +1392,7 @@
             }
           }
         },
-        "zh-Hant": {
+        "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
             "value": "%@ 與另外 %#@more@ 尚未受信任，但目前不會顯示任何指示器。"
@@ -1453,7 +1453,7 @@
             }
           }
         },
-        "zh-Hant": {
+        "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
             "value": "%@ 與另外 %#@more@ 尚未受信任，因此目前顯示選單列圖示。"
@@ -1514,7 +1514,7 @@
             }
           }
         },
-        "zh-Hant": {
+        "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
             "value": "%@ 與另外 %#@more@ 尚未受信任，因此目前顯示即時動態。"
@@ -1546,7 +1546,7 @@
     },
     "Off: apps Disbar hasn't seen yet show no indicator.": {
       "localizations": {
-        "zh-Hant": {
+        "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
             "value": "關閉：Disbar 尚未偵測過的 App 不會顯示指示器。"
@@ -1556,7 +1556,7 @@
     },
     "Off: apps Disbar hasn't seen yet show the menu bar icon.": {
       "localizations": {
-        "zh-Hant": {
+        "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
             "value": "關閉：Disbar 尚未偵測過的 App 會顯示選單列圖示。"
@@ -1566,7 +1566,7 @@
     },
     "Off: apps Disbar hasn't seen yet show the Live Activity.": {
       "localizations": {
-        "zh-Hant": {
+        "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
             "value": "關閉：Disbar 尚未偵測過的 App 會顯示即時動態。"
@@ -1576,7 +1576,7 @@
     },
     "Using Protection Override now · Live Activity showing": {
       "localizations": {
-        "zh-Hant": {
+        "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
             "value": "目前正在使用保護覆寫 · 正在顯示即時動態"
@@ -1586,7 +1586,7 @@
     },
     "Using Protection Override now · menu bar icon showing": {
       "localizations": {
-        "zh-Hant": {
+        "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
             "value": "目前正在使用保護覆寫 · 正在顯示選單列圖示"
@@ -1596,7 +1596,7 @@
     },
     "Couldn't move Disbar": {
       "localizations": {
-        "zh-Hant": {
+        "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
             "value": "無法移動 Disbar"
@@ -1606,7 +1606,7 @@
     },
     "macOS shows the Live Activity for every app.": {
       "localizations": {
-        "zh-Hant": {
+        "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
             "value": "macOS 會為每個 App 顯示即時動態。"
@@ -1616,7 +1616,7 @@
     },
     "Control Center’s “Preferences” folder, which lists the menu bar icons. Disbar marks the icon as hidden there.": {
       "localizations": {
-        "zh-Hant": {
+        "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
             "value": "控制中心的「Preferences」資料夾，其中列出選單列圖示。Disbar 會在該處將圖示標記為隱藏。"
@@ -1626,7 +1626,7 @@
     },
     "com.apple.universalaccess.plist, macOS’s list of apps with a hidden Live Activity. Disbar adds apps to it.": {
       "localizations": {
-        "zh-Hant": {
+        "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
             "value": "com.apple.universalaccess.plist，macOS 用來記錄已隱藏即時動態的 App 清單。Disbar 會將 App 加入其中。"
@@ -1636,7 +1636,7 @@
     },
     "Protection Override menu bar icon": {
       "localizations": {
-        "zh-Hant": {
+        "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
             "value": "系統與 App 保護覆寫選單列圖示"
@@ -1646,7 +1646,7 @@
     },
     "%lld.": {
       "localizations": {
-        "zh-Hant": {
+        "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
             "value": "%lld."
