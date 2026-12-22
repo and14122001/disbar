@@ -10,9 +10,9 @@ struct FormRowLabel<Icon: View>: View {
         HStack(spacing: 8) {
             icon
             VStack(alignment: .leading, spacing: 2) {
-                Text(title)
+                title
                 if let subtitle {
-                    Text(subtitle)
+                    subtitle
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
