@@ -1,11 +1,13 @@
 import SwiftUI
 
-/// Protection Override indicator picker and its explanatory footer.
+/// "Protection Override Indicator": the picture picker, who sees the indicator, and a footer
+/// explaining why the section is disabled when it is.
 struct IndicatorSection: View {
     let model: AppModel
 
     var body: some View {
         Section {
+            // Animated where the change happens, so the Form slides rows in and out its own way.
             IndicatorPicker(selection: model.indicator) { indicator in
                 withAnimation { model.setIndicator(indicator) }
             }
@@ -15,7 +17,7 @@ struct IndicatorSection: View {
                 })) {
                     ForEach(IndicatorAudience.allCases) { Text($0.title).tag($0) }
                 } label: {
-                    FormRowLabel(title: Text("Show it for"), subtitle: audienceSubtitle)
+                    FormRowLabel(title: "Show it for", subtitle: audienceSubtitle)
                 }
                 .pickerStyle(.menu)
             }
@@ -26,6 +28,7 @@ struct IndicatorSection: View {
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
         }
+        // Without access to both settings files (or the private API), choices couldn't be applied.
         .disabled(!model.preferencesAccess || !model.controlCenterAccess || model.isUnsupported
                   || !ProtectionOverrideManager.isPrivateAPIAvailable)
     }
@@ -36,16 +39,12 @@ struct IndicatorSection: View {
     }
 
     private var indicatorFooter: String {
-        if !ProtectionOverrideManager.isPrivateAPIAvailable {
-            return NSLocalizedString("Not supported on this version of macOS.", comment: "Indicator help")
-        }
+        if !ProtectionOverrideManager.isPrivateAPIAvailable { return String(localized: "Not supported on this version of macOS.", comment: "Indicator help") }
         if model.isUnsupported {
-            let v = ProcessInfo.processInfo.operatingSystemVersion
-            return String(format: NSLocalizedString("Disbar can't hide the menu bar icon on macOS %lld.%lld yet.", comment: "Indicator help"), v.majorVersion, v.minorVersion)
+            let version = ProcessInfo.processInfo.operatingSystemVersion
+            return String(format: String(localized: "Disbar can't hide the menu bar icon on macOS %lld.%lld yet.", comment: "Indicator help"), version.majorVersion, version.minorVersion)
         }
-        if !model.preferencesAccess || !model.controlCenterAccess {
-            return NSLocalizedString("Allow access to Disbar's settings files to change this.", comment: "Indicator help")
-        }
-        return NSLocalizedString("The menu bar icon is what macOS shows when a Live Activity is hidden.", comment: "Indicator help")
+        if !model.preferencesAccess || !model.controlCenterAccess { return String(localized: "Allow access to Disbar's settings files to change this.", comment: "Indicator help") }
+        return String(localized: "The menu bar icon is what macOS shows when a Live Activity is hidden.", comment: "Indicator help")
     }
 }
