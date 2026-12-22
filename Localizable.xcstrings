@@ -46,7 +46,7 @@
         "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
-            "value": "系統與 App 保護覆寫"
+            "value": "覆蓋系統與 App 防護"
           }
         }
       }
@@ -646,7 +646,7 @@
         "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
-            "value": "系統與 App 保護覆寫"
+            "value": "覆蓋系統與 App 防護"
           }
         }
       }
@@ -686,7 +686,7 @@
         "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
-            "value": "逐一點選各項目旁的 **好**，再點選 **允許系統與 App 保護覆寫**。"
+            "value": "逐一點選各項目旁的 **好**，再點選 **允許覆蓋系統與 App 防護**。"
           }
         }
       }
@@ -986,7 +986,7 @@
         "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
-            "value": "請允許「系統與 App 保護覆寫」權限，讓 Disbar 直接檢查選單列。"
+            "value": "請允許「覆蓋系統與 App 防護」權限，讓 Disbar 直接檢查選單列。"
           }
         }
       }
@@ -1036,7 +1036,7 @@
         "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
-            "value": "允許系統與 App 保護覆寫⋯"
+            "value": "允許覆蓋系統與 App 防護⋯"
           }
         }
       }
@@ -1116,7 +1116,7 @@
         "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
-            "value": "Disbar 將還原 macOS 原本的保護覆寫選單列圖示與即時動態，從「登入項目」移除，並將 App 移至垃圾桶。\n\n之後也可在「系統設定 › 隱私權與安全性」撤銷 Disbar 的檔案存取權限及「系統與 App 保護覆寫」權限。"
+            "value": "Disbar 將還原 macOS 原本的保護覆寫選單列圖示與即時動態，從「登入項目」移除，並將 App 移至垃圾桶。\n\n之後也可在「系統設定 › 隱私權與安全性」撤銷 Disbar 的檔案存取權限及「覆蓋系統與 App 防護」權限。"
           }
         }
       }
@@ -1326,7 +1326,7 @@
         "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
-            "value": "Disbar 已嘗試移除選單列圖示，但 macOS 始終未回報圖示已消失。請允許系統與 App 保護覆寫，讓 Disbar 能直接檢查選單列。"
+            "value": "Disbar 已嘗試移除選單列圖示，但 macOS 始終未回報圖示已消失。請允許覆蓋系統與 App 防護，讓 Disbar 能直接檢查選單列。"
           }
         }
       }
