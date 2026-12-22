@@ -18,14 +18,16 @@ struct AccessStep: View {
                     LabeledContent {
                         AccessAllowControl(granted: model.controlCenterAccess) { model.allowAccess([.controlCenter]) }
                     } label: {
-                        FormRowLabel(title: Text("Menu bar settings"), subtitle: Text("Control Center’s “Preferences” folder, which lists the menu bar icons. Disbar marks the icon as hidden there.")) {
+                        FormRowLabel(title: Text("Menu bar settings"),
+                                     subtitle: Text("Control Center’s “Preferences” folder, which lists the menu bar icons. Disbar marks the icon as hidden there.")) {
                             IconTile(.menuBarGlyph, color: .indigo)
                         }
                     }
                     LabeledContent {
                         AccessAllowControl(granted: model.preferencesAccess) { model.allowAccess([.universalAccess]) }
                     } label: {
-                        FormRowLabel(title: Text("Live Activity settings"), subtitle: Text("com.apple.universalaccess.plist, macOS’s list of apps with a hidden Live Activity. Disbar adds apps to it.")) {
+                        FormRowLabel(title: Text("Live Activity settings"),
+                                     subtitle: Text("com.apple.universalaccess.plist, macOS’s list of apps with a hidden Live Activity. Disbar adds apps to it.")) {
                             IconTile("eye.slash.fill", color: .blue)
                         }
                     }
@@ -36,7 +38,8 @@ struct AccessStep: View {
                             Button("Open Settings…") { SystemSettingsLinks.openProtectionOverride() }
                         }
                     } label: {
-                        FormRowLabel(title: Text("System & App Protection Override"), subtitle: Text("Recommended. Lets Disbar confirm the menu bar icon is gone.")) {
+                        FormRowLabel(title: Text("System & App Protection Override"),
+                                     subtitle: Text("Recommended. Lets Disbar confirm the menu bar icon is gone.")) {
                             IconTile("hand.raised.fill", color: .blue)
                         }
                     }
