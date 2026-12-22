@@ -102,18 +102,18 @@ enum FileAccess {
         panel.allowsMultipleSelection = false
         panel.canCreateDirectories = false
         panel.showsHiddenFiles = true
-        panel.prompt = NSLocalizedString("Allow", comment: "File access prompt")
+        panel.prompt = String(localized: "Allow", comment: "File access prompt")
         switch location {
         case .controlCenter:
             // Opening inside the folder means Allow chooses it, with nothing to select.
             panel.directoryURL = target
-            panel.title = NSLocalizedString("Allow Access to Menu Bar Settings", comment: "File access dialog")
-            panel.message = NSLocalizedString("Click Allow to choose this “Preferences” folder. Disbar changes only Control Center’s menu bar list.", comment: "File access dialog")
+            panel.title = String(localized: "Allow Access to Menu Bar Settings", comment: "File access dialog")
+            panel.message = String(localized: "Click Allow to choose this “Preferences” folder. Disbar changes only Control Center’s menu bar list.", comment: "File access dialog")
         case .universalAccess:
             // A file URL opens its folder with the file already selected; the delegate disables the rest.
             panel.directoryURL = target
-            panel.title = NSLocalizedString("Allow Access to Live Activity Settings", comment: "File access dialog")
-            panel.message = NSLocalizedString("Select “com.apple.universalaccess.plist”, then click Allow.", comment: "File access dialog")
+            panel.title = String(localized: "Allow Access to Live Activity Settings", comment: "File access dialog")
+            panel.message = String(localized: "Select “com.apple.universalaccess.plist”, then click Allow.", comment: "File access dialog")
         }
         guard panel.runModal() == .OK, let picked = panel.url?.standardizedFileURL,
               picked.path == target.path else { return false }
