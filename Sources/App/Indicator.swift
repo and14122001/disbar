@@ -1,4 +1,5 @@
 import Foundation
+import SwiftUI
 
 /// What macOS shows while an app uses Protection Override, as chosen in the window's picture picker.
 /// Stored as the underlying Live Activity mode and menu bar icon settings (see `AppModel.apply`).
