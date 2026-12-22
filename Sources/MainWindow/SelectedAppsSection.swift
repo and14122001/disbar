@@ -100,7 +100,7 @@ struct SelectedAppsSection: View {
 
     private static func lastUsedText(_ date: Date?) -> String? {
         guard let date else { return nil }
-        if Date().timeIntervalSince(date) < 90 { return String(localized: "Using Protection Override now") }
+        if Date().timeIntervalSince(date) < 90 { return String(localized: "Using Protection Override now", comment: "Trusted app last-used status") }
         return String(format: String(localized: "Last used %@", comment: "Last used app time"), lastUsedFormatter.localizedString(for: date, relativeTo: Date()))
     }
 }
