@@ -1633,6 +1633,26 @@
           }
         }
       }
+    },
+    "Protection Override menu bar icon": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "系統與 App 保護覆寫選單列圖示"
+          }
+        }
+      }
+    },
+    "%lld.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld."
+          }
+        }
+      }
     }
   },
   "version": "1.0"
