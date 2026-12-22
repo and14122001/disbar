@@ -16,7 +16,7 @@ struct SelectedAppsSection: View {
         Section {
             Toggle(isOn: $model.hideNewApps) {
                 FormRowLabel(title: Text("Trust new apps automatically"),
-                             subtitle: Text(autoTrustSubtitle))
+                             subtitle: Text(model.indicator.automaticTrustSubtitle))
             }
             .withAddRemoveBar(clients.isEmpty ? addRemoveBar : nil)
 
@@ -62,14 +62,6 @@ struct SelectedAppsSection: View {
         }
         // Without access, changes here couldn't be saved (or, for the menu bar icon, applied).
         .disabled(!model.preferencesAccess || (model.indicator == .menuBarIcon && !model.controlCenterAccess))
-    }
-
-    private var autoTrustSubtitle: LocalizedStringKey {
-        switch model.indicator {
-        case .none: "Off: apps Disbar hasn't seen yet show no indicator."
-        case .menuBarIcon: "Off: apps Disbar hasn't seen yet show the menu bar icon."
-        case .liveActivity: "Off: apps Disbar hasn't seen yet show the Live Activity."
-        }
     }
 
     private var addRemoveBar: AddRemoveBar {
