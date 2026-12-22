@@ -78,7 +78,7 @@ struct MainStatusHeader: View {
             return StatusHeader(title: String(localized: "Open at login needs approval"),
                                 message: String(localized: "Allow Disbar in Login Items so it keeps working after a restart."),
                                 symbol: warning, color: .orange,
-                                action: .init(title: "Open Login Items…") { LoginItemManager.openLoginItemsSettings() })
+                                action: .init(title: String(localized: "Open Login Items…")) { LoginItemManager.openLoginItemsSettings() })
         }
         guard model.wantsAnyHiding else {
             return StatusHeader(title: String(localized: "Disbar disabled"), message: String(localized: "macOS shows the Live Activity for every app."),
@@ -101,15 +101,15 @@ struct MainStatusHeader: View {
             case .none:
                 message = others == 0
                     ? String(format: String(localized: "%@ isn't trusted, but no indicator is shown."), app.displayName)
-                    : String(format: String(localized: "%@ and %lld more aren't trusted, but no indicator is shown."), app.displayName, others)
+                    : String(localized: "\(app.displayName) and \(others) more aren't trusted, but no indicator is shown.")
             case .menuBarIcon:
                 message = others == 0
                     ? String(format: String(localized: "%@ isn't trusted, so the menu bar icon is showing."), app.displayName)
-                    : String(format: String(localized: "%@ and %lld more aren't trusted, so the menu bar icon is showing."), app.displayName, others)
+                    : String(localized: "\(app.displayName) and \(others) more aren't trusted, so the menu bar icon is showing.")
             case .liveActivity:
                 message = others == 0
                     ? String(format: String(localized: "%@ isn't trusted, so the Live Activity is showing."), app.displayName)
-                    : String(format: String(localized: "%@ and %lld more aren't trusted, so the Live Activity is showing."), app.displayName, others)
+                    : String(localized: "\(app.displayName) and \(others) more aren't trusted, so the Live Activity is showing.")
             }
             return StatusHeader(title: String(localized: "Disbar enabled"), message: message,
                                 symbol: "info.circle.fill", color: .blue)
