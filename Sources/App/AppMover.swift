@@ -40,7 +40,7 @@ enum AppMover {
             clearQuarantine(at: destination)
         } catch {
             let fail = NSAlert()
-            fail.messageText = "Couldn't move Disbar"
+            fail.messageText = String(localized: "Couldn't move Disbar", comment: "Move app error")
             fail.informativeText = String(format: String(localized: "Please drag Disbar into your Applications folder in Finder, then open it from there.\n\n%@", comment: "Move app error explanation"), error.localizedDescription)
             fail.runModal()
             NSWorkspace.shared.activateFileViewerSelecting([current])
