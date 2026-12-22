@@ -1362,38 +1362,59 @@
       }
     },
     "%@ and %lld more aren't trusted, but no indicator is shown.": {
+      "extractionState": "manual",
       "localizations": {
         "en": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%@ and %lld more app aren't trusted, but no indicator is shown."
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%@ and %lld more apps aren't trusted, but no indicator is shown."
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ and %#@more@ aren't trusted, but no indicator is shown."
+          },
+          "substitutions": {
+            "more": {
+              "argNum": 2,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg more app"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg more apps"
+                    }
+                  }
                 }
               }
             }
           }
         },
         "zh-Hant": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%@ 與另外 %lld 個 App 尚未受信任，但目前不會顯示任何指示器。"
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%@ 與另外 %lld 個 App 尚未受信任，但目前不會顯示任何指示器。"
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 與另外 %#@more@ 尚未受信任，但目前不會顯示任何指示器。"
+          },
+          "substitutions": {
+            "more": {
+              "argNum": 2,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg 個 App"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg 個 App"
+                    }
+                  }
                 }
               }
             }
@@ -1402,38 +1423,59 @@
       }
     },
     "%@ and %lld more aren't trusted, so the menu bar icon is showing.": {
+      "extractionState": "manual",
       "localizations": {
         "en": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%@ and %lld more app aren't trusted, so the menu bar icon is showing."
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%@ and %lld more apps aren't trusted, so the menu bar icon is showing."
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ and %#@more@ aren't trusted, so the menu bar icon is showing."
+          },
+          "substitutions": {
+            "more": {
+              "argNum": 2,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg more app"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg more apps"
+                    }
+                  }
                 }
               }
             }
           }
         },
         "zh-Hant": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%@ 與另外 %lld 個 App 尚未受信任，因此目前顯示選單列圖示。"
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%@ 與另外 %lld 個 App 尚未受信任，因此目前顯示選單列圖示。"
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 與另外 %#@more@ 尚未受信任，因此目前顯示選單列圖示。"
+          },
+          "substitutions": {
+            "more": {
+              "argNum": 2,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg 個 App"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg 個 App"
+                    }
+                  }
                 }
               }
             }
@@ -1442,38 +1484,59 @@
       }
     },
     "%@ and %lld more aren't trusted, so the Live Activity is showing.": {
+      "extractionState": "manual",
       "localizations": {
         "en": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%@ and %lld more app aren't trusted, so the Live Activity is showing."
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%@ and %lld more apps aren't trusted, so the Live Activity is showing."
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ and %#@more@ aren't trusted, so the Live Activity is showing."
+          },
+          "substitutions": {
+            "more": {
+              "argNum": 2,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg more app"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg more apps"
+                    }
+                  }
                 }
               }
             }
           }
         },
         "zh-Hant": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%@ 與另外 %lld 個 App 尚未受信任，因此目前顯示即時動態。"
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%@ 與另外 %lld 個 App 尚未受信任，因此目前顯示即時動態。"
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 與另外 %#@more@ 尚未受信任，因此目前顯示即時動態。"
+          },
+          "substitutions": {
+            "more": {
+              "argNum": 2,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg 個 App"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg 個 App"
+                    }
+                  }
                 }
               }
             }
