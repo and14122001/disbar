@@ -96,7 +96,7 @@
         "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
-            "value": "允許 Disbar 存取設定檔案後，才能變更此設定。"
+            "value": "請允許 Disbar 存取設定檔案，才能變更此設定。"
           }
         }
       }
@@ -126,7 +126,7 @@
         "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
-            "value": "開啟 App 開關即可將其設為受信任。受信任的 App 永遠不會顯示指示器。"
+            "value": "開啟開關即可將該 App 設為受信任。受信任的 App 不會顯示指示器。"
           }
         }
       }
@@ -236,7 +236,7 @@
         "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
-            "value": "選擇要顯示的項目"
+            "value": "選擇顯示方式"
           }
         }
       }
@@ -286,7 +286,7 @@
         "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
-            "value": "不會停用任何系統防護。關閉 Disbar 後，所有項目都會恢復。"
+            "value": "不會停用任何系統防護。關閉 Disbar 後，所有項目都會恢復原狀。"
           }
         }
       }
@@ -536,7 +536,7 @@
         "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
-            "value": "App 使用保護覆寫後會出現在 Disbar 視窗中。開啟該 App 的開關即可將其設為受信任。"
+            "value": "App 使用保護覆寫後會出現在 Disbar 視窗中。開啟開關即可將該 App 設為受信任。"
           }
         }
       }
@@ -546,7 +546,7 @@
         "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
-            "value": "隱藏即時動態，並為所有 App 顯示選單列圖示。"
+            "value": "即時動態維持隱藏，並為所有 App 顯示選單列圖示。"
           }
         }
       }
@@ -686,7 +686,7 @@
         "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
-            "value": "逐一點選各項目旁的 **好**，再啟用 **允許系統與 App 保護覆寫**。"
+            "value": "逐一點選各項目旁的 **好**，再點選 **允許系統與 App 保護覆寫**。"
           }
         }
       }
@@ -736,7 +736,7 @@
         "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
-            "value": "點選 **略過系統保護**，逐一點選各項目旁的 **好**，再啟用 **完整磁碟存取權限**。"
+            "value": "點選 **略過系統保護**，逐一點選各項目旁的 **好**，再開啟 **完整磁碟存取權限**。"
           }
         }
       }
@@ -916,7 +916,7 @@
         "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
-            "value": "Disbar 暫時無法在此版本隱藏選單列圖示。支援更新即將推出。"
+            "value": "Disbar 暫時無法在此版本隱藏選單列圖示。更新即將推出。"
           }
         }
       }
@@ -926,7 +926,7 @@
         "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
-            "value": "Disbar 無法存取設定檔案，因此圖示可能再次出現。"
+            "value": "Disbar 已失去設定檔案的存取權限，因此圖示可能再次出現。"
           }
         }
       }
@@ -986,7 +986,7 @@
         "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
-            "value": "請允許系統與 App 保護覆寫，讓 Disbar 直接檢查選單列。"
+            "value": "請允許「系統與 App 保護覆寫」權限，讓 Disbar 直接檢查選單列。"
           }
         }
       }
@@ -996,7 +996,7 @@
         "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
-            "value": "選單列圖示仍然顯示。Disbar 尚未能移除圖示，會每隔幾分鐘重試。"
+            "value": "選單列圖示仍然顯示。Disbar 暫時無法移除圖示，會每隔幾分鐘重試。"
           }
         }
       }
@@ -1006,7 +1006,7 @@
         "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
-            "value": "登入時開啟需要核准"
+            "value": "「登入時開啟」需要核准"
           }
         }
       }
@@ -1116,7 +1116,7 @@
         "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
-            "value": "Disbar 將還原 macOS 原本的保護覆寫選單列圖示與即時動態、從「登入項目」移除自身，並將 App 移至垃圾桶。\n\n之後也可在「系統設定 › 隱私權與安全性」撤銷 Disbar 的檔案存取權限及系統與 App 保護覆寫權限。"
+            "value": "Disbar 將還原 macOS 原本的保護覆寫選單列圖示與即時動態，從「登入項目」移除，並將 App 移至垃圾桶。\n\n之後也可在「系統設定 › 隱私權與安全性」撤銷 Disbar 的檔案存取權限及「系統與 App 保護覆寫」權限。"
           }
         }
       }
@@ -1156,7 +1156,7 @@
         "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
-            "value": "請檢查 Disbar 是否能存取設定檔案，重新開啟 Disbar 後再試一次解除安裝。已保留原有設定。"
+            "value": "請檢查 Disbar 是否能存取設定檔案，重新開啟 Disbar 後再嘗試解除安裝。已保留原有設定。"
           }
         }
       }
@@ -1196,7 +1196,7 @@
         "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
-            "value": "只有從「應用程式」資料夾執行 Disbar，macOS 才能保留其權限及登入時啟動設定。Disbar 將自行移動並重新開啟。"
+            "value": "只有從「應用程式」資料夾執行 Disbar，macOS 才能保留其權限及「登入時開啟」設定。Disbar 將自行移動並重新開啟。"
           }
         }
       }
@@ -1316,7 +1316,7 @@
         "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
-            "value": "正在隱藏選單列圖示⋯macOS 目前仍顯示該圖示。"
+            "value": "正在隱藏選單列圖示⋯ macOS 目前仍顯示該圖示。"
           }
         }
       }
@@ -1403,12 +1403,6 @@
               "formatSpecifier": "lld",
               "variations": {
                 "plural": {
-                  "one": {
-                    "stringUnit": {
-                      "state": "translated",
-                      "value": "%arg 個 App"
-                    }
-                  },
                   "other": {
                     "stringUnit": {
                       "state": "translated",
@@ -1464,12 +1458,6 @@
               "formatSpecifier": "lld",
               "variations": {
                 "plural": {
-                  "one": {
-                    "stringUnit": {
-                      "state": "translated",
-                      "value": "%arg 個 App"
-                    }
-                  },
                   "other": {
                     "stringUnit": {
                       "state": "translated",
@@ -1525,12 +1513,6 @@
               "formatSpecifier": "lld",
               "variations": {
                 "plural": {
-                  "one": {
-                    "stringUnit": {
-                      "state": "translated",
-                      "value": "%arg 個 App"
-                    }
-                  },
                   "other": {
                     "stringUnit": {
                       "state": "translated",
@@ -1579,7 +1561,7 @@
         "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
-            "value": "目前正在使用保護覆寫 · 正在顯示即時動態"
+            "value": "目前正在使用保護覆寫 · 顯示即時動態"
           }
         }
       }
@@ -1589,7 +1571,7 @@
         "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
-            "value": "目前正在使用保護覆寫 · 正在顯示選單列圖示"
+            "value": "目前正在使用保護覆寫 · 顯示選單列圖示"
           }
         }
       }
@@ -1619,7 +1601,7 @@
         "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
-            "value": "控制中心的「Preferences」資料夾，其中列出選單列圖示。Disbar 會在該處將圖示標記為隱藏。"
+            "value": "控制中心的「Preferences」資料夾，裡面記錄了選單列圖示清單。Disbar 會在該處將圖示標記為隱藏。"
           }
         }
       }
@@ -1639,7 +1621,7 @@
         "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
-            "value": "系統與 App 保護覆寫選單列圖示"
+            "value": "保護覆寫選單列圖示"
           }
         }
       }
