@@ -1635,6 +1635,16 @@
           }
         }
       }
+    },
+    "Disbar hides the Live Activity and menu bar icon by changing two macOS settings files. Click Allow… next to each, then click Allow in the window that opens. Disbar picks the right file for you.": {
+      "localizations": {
+        "zh-Hant-TW": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disbar 會透過修改 macOS 的兩個設定檔案，隱藏即時動態與選單列圖示。請點選各項旁邊的「允許⋯」，再於開啟的視窗中點選「允許」。Disbar 會自動選取正確的檔案。"
+          }
+        }
+      }
     }
   },
   "version": "1.0"
