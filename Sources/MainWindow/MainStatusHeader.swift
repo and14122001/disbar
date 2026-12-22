@@ -10,7 +10,8 @@ struct MainStatusHeader: View {
         if model.isUnsupported {
             let version = ProcessInfo.processInfo.operatingSystemVersion
             return StatusHeader(
-                title: String(format: String(localized: "macOS %lld.%lld isn't supported yet"), version.majorVersion, version.minorVersion),
+                title: String(format: String(localized: "macOS %lld.%lld isn't supported yet"),
+                             version.majorVersion, version.minorVersion),
                 message: String(localized: "Disbar can't hide the menu bar icon here. An update is on the way."),
                 symbol: warning, color: .orange,
                 action: .init(title: String(localized: "Check for Updates…")) { UpdaterManager.shared.checkForUpdates() })
@@ -47,7 +48,8 @@ struct MainStatusHeader: View {
                                 })
         }
         if model.isApplyingChange {
-            return StatusHeader(title: model.wantsAnyHiding ? String(localized: "Disbar enabled") : String(localized: "Disbar disabled"),
+            return StatusHeader(title: model.wantsAnyHiding
+                                    ? String(localized: "Disbar enabled") : String(localized: "Disbar disabled"),
                                 message: String(localized: "Applying your change…"),
                                 symbol: nil, color: .secondary, inProgress: true)
         }
@@ -114,7 +116,8 @@ struct MainStatusHeader: View {
             return StatusHeader(title: String(localized: "Disbar enabled"), message: message,
                                 symbol: "info.circle.fill", color: .blue)
         }
-        return StatusHeader(title: String(localized: "Disbar enabled"), message: onMessage, symbol: "checkmark.circle.fill", color: .green)
+        return StatusHeader(title: String(localized: "Disbar enabled"), message: onMessage,
+                            symbol: "checkmark.circle.fill", color: .green)
     }
 
     private var onMessage: String {
