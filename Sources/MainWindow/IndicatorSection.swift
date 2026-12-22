@@ -39,12 +39,18 @@ struct IndicatorSection: View {
     }
 
     private var indicatorFooter: String {
-        if !ProtectionOverrideManager.isPrivateAPIAvailable { return String(localized: "Not supported on this version of macOS.", comment: "Indicator help") }
+        if !ProtectionOverrideManager.isPrivateAPIAvailable {
+            return String(localized: "Not supported on this version of macOS.", comment: "Indicator help")
+        }
         if model.isUnsupported {
             let version = ProcessInfo.processInfo.operatingSystemVersion
-            return String(format: String(localized: "Disbar can't hide the menu bar icon on macOS %lld.%lld yet.", comment: "Indicator help"), version.majorVersion, version.minorVersion)
+            return String(
+                format: String(localized: "Disbar can't hide the menu bar icon on macOS %lld.%lld yet.", comment: "Indicator help"),
+                version.majorVersion, version.minorVersion)
         }
-        if !model.preferencesAccess || !model.controlCenterAccess { return String(localized: "Allow access to Disbar's settings files to change this.", comment: "Indicator help") }
+        if !model.preferencesAccess || !model.controlCenterAccess {
+            return String(localized: "Allow access to Disbar's settings files to change this.", comment: "Indicator help")
+        }
         return String(localized: "The menu bar icon is what macOS shows when a Live Activity is hidden.", comment: "Indicator help")
     }
 }
