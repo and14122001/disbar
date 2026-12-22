@@ -100,6 +100,18 @@ brew install --cask stuible/tap/disbar
 
 Then open Disbar from Applications and follow the setup above. Disbar updates itself, so `brew upgrade` isn't needed. Use `brew uninstall --cask disbar` to remove it.
 
+## Opening Disbar Without Its Window
+
+**Open at login** already starts Disbar in the background. If you start Disbar with something else, such as a script or another launcher, add the `--background` argument:
+
+```bash
+open -a Disbar --args --background
+```
+
+To see the window, open Disbar again as usual.
+
+Use `--background` only when Disbar isn't already running. If it is, this command opens the window.
+
 ## Building from Source (Developers)
 
 ### Requirements
