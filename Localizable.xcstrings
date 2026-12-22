@@ -1530,6 +1530,16 @@
           }
         }
       }
+    },
+    "Couldn't move Disbar": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法移動 Disbar"
+          }
+        }
+      }
     }
   },
   "version": "1.0"
