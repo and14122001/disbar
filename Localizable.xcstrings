@@ -141,16 +141,6 @@
         }
       }
     },
-    "Off: apps Disbar hasn't seen yet show %@.": {
-      "localizations": {
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "關閉：Disbar 尚未偵測過的 App 會顯示 %@。"
-          }
-        }
-      }
-    },
     "Remove from List": {
       "localizations": {
         "zh-Hant": {
@@ -167,16 +157,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "目前正在使用保護覆寫"
-          }
-        }
-      }
-    },
-    "Using Protection Override now · %@ showing": {
-      "localizations": {
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "目前正在使用保護覆寫 · 正在顯示 %@"
           }
         }
       }
@@ -1101,42 +1081,12 @@
         }
       }
     },
-    "Hiding the menu bar icon…": {
-      "localizations": {
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "正在隱藏選單列圖示⋯"
-          }
-        }
-      }
-    },
     "Hiding the menu bar icon in the background…": {
       "localizations": {
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
             "value": "正在背景隱藏選單列圖示⋯"
-          }
-        }
-      }
-    },
-    "%@ isn't trusted, so %@ is showing.": {
-      "localizations": {
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ 尚未受信任，因此目前顯示%@。"
-          }
-        }
-      }
-    },
-    "%@ and %lld more aren't trusted, so %@ is showing.": {
-      "localizations": {
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ 與另外 %lld 個 App 尚未受信任，因此目前顯示%@。"
           }
         }
       }
@@ -1377,6 +1327,206 @@
           "stringUnit": {
             "state": "translated",
             "value": "Disbar 已嘗試移除選單列圖示，但 macOS 始終未回報圖示已消失。請允許系統與 App 保護覆寫，讓 Disbar 能直接檢查選單列。"
+          }
+        }
+      }
+    },
+    "%@ isn't trusted, but no indicator is shown.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 尚未受信任，但目前不會顯示任何指示器。"
+          }
+        }
+      }
+    },
+    "%@ isn't trusted, so the menu bar icon is showing.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 尚未受信任，因此目前顯示選單列圖示。"
+          }
+        }
+      }
+    },
+    "%@ isn't trusted, so the Live Activity is showing.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 尚未受信任，因此目前顯示即時動態。"
+          }
+        }
+      }
+    },
+    "%@ and %lld more aren't trusted, but no indicator is shown.": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%@ and %lld more app aren't trusted, but no indicator is shown."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%@ and %lld more apps aren't trusted, but no indicator is shown."
+                }
+              }
+            }
+          }
+        },
+        "zh-Hant": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%@ 與另外 %lld 個 App 尚未受信任，但目前不會顯示任何指示器。"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%@ 與另外 %lld 個 App 尚未受信任，但目前不會顯示任何指示器。"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%@ and %lld more aren't trusted, so the menu bar icon is showing.": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%@ and %lld more app aren't trusted, so the menu bar icon is showing."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%@ and %lld more apps aren't trusted, so the menu bar icon is showing."
+                }
+              }
+            }
+          }
+        },
+        "zh-Hant": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%@ 與另外 %lld 個 App 尚未受信任，因此目前顯示選單列圖示。"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%@ 與另外 %lld 個 App 尚未受信任，因此目前顯示選單列圖示。"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%@ and %lld more aren't trusted, so the Live Activity is showing.": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%@ and %lld more app aren't trusted, so the Live Activity is showing."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%@ and %lld more apps aren't trusted, so the Live Activity is showing."
+                }
+              }
+            }
+          }
+        },
+        "zh-Hant": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%@ 與另外 %lld 個 App 尚未受信任，因此目前顯示即時動態。"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%@ 與另外 %lld 個 App 尚未受信任，因此目前顯示即時動態。"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Off: apps Disbar hasn't seen yet show no indicator.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "關閉：Disbar 尚未偵測過的 App 不會顯示指示器。"
+          }
+        }
+      }
+    },
+    "Off: apps Disbar hasn't seen yet show the menu bar icon.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "關閉：Disbar 尚未偵測過的 App 會顯示選單列圖示。"
+          }
+        }
+      }
+    },
+    "Off: apps Disbar hasn't seen yet show the Live Activity.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "關閉：Disbar 尚未偵測過的 App 會顯示即時動態。"
+          }
+        }
+      }
+    },
+    "Using Protection Override now · Live Activity showing": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "目前正在使用保護覆寫 · 正在顯示即時動態"
+          }
+        }
+      }
+    },
+    "Using Protection Override now · menu bar icon showing": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "目前正在使用保護覆寫 · 正在顯示選單列圖示"
           }
         }
       }
