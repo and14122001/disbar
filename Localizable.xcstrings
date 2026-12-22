@@ -1540,6 +1540,36 @@
           }
         }
       }
+    },
+    "macOS shows the Live Activity for every app.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS 會為每個 App 顯示即時動態。"
+          }
+        }
+      }
+    },
+    "Control Center’s “Preferences” folder, which lists the menu bar icons. Disbar marks the icon as hidden there.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "控制中心的「Preferences」資料夾，其中列出選單列圖示。Disbar 會在該處將圖示標記為隱藏。"
+          }
+        }
+      }
+    },
+    "com.apple.universalaccess.plist, macOS’s list of apps with a hidden Live Activity. Disbar adds apps to it.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "com.apple.universalaccess.plist，macOS 用來記錄已隱藏即時動態的 App 清單。Disbar 會將 App 加入其中。"
+          }
+        }
+      }
     }
   },
   "version": "1.0"
