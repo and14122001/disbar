@@ -1,4 +1,5 @@
 import Foundation
+import SwiftUI
 
 /// Which apps show the indicator: all of them, or only apps that aren't in the Trusted Apps list.
 enum IndicatorAudience: String, CaseIterable, Identifiable, Sendable {
