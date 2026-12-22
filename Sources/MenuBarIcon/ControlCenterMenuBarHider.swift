@@ -19,6 +19,9 @@ final class ControlCenterMenuBarHider {
     private let session = OSAllocatedUnfairLock(initialState: 0)
     private nonisolated var currentSession: Int { session.withLock { $0 } }
     private func bumpSession() { session.withLock { $0 += 1 } }
+    /// Flips between their two writes and restores that haven't been written yet. Quitting waits for
+    /// these, so nothing between `enter` and `leave` may need the main thread.
+    private let pendingWrites = DispatchGroup()
     private var isApplying = false
     private var isFlipping = false
     private var pacing = MenuBarPacing()
@@ -177,7 +180,7 @@ final class ControlCenterMenuBarHider {
         verifyTimer?.tolerance = 3.0
     }
 
-    /// Stops background watchers without reverting the Control Center preference (used on app termination).
+    /// Stops background watchers without reverting the Control Center preference.
     func stopWatchers() {
         bumpSession()
         guard isRunning else { return }
@@ -197,9 +200,13 @@ final class ControlCenterMenuBarHider {
         removeObservers()
     }
 
-    /// Waits for a live flip that's between its two writes, so quitting can't leave the icon allowed.
-    func finishInterruptedFlip() {
-        if isFlipping { workQueue.sync {} }
+    /// Quitting: lets a flip or restore finish its writes so the icon isn't left allowed, then stops.
+    func stopForTermination() {
+        // The log is still attached, so a flip can finish normally.
+        _ = pendingWrites.wait(timeout: .now() + 1.5)
+        // No flip can start after this, and one still waiting writes "disallowed" within 0.5 s.
+        stopWatchers()
+        _ = pendingWrites.wait(timeout: .now() + 1)
     }
 
     /// Calls `body` on main once every preference change queued so far has finished.
@@ -240,13 +247,23 @@ final class ControlCenterMenuBarHider {
         let target = targetBundleID
         let key = statusItemKey
         let signals = logWatcher?.signals
-        workQueue.async {
-            let changed = ControlCenterAllowlist.hasSavedOriginals
-            let ok = ControlCenterAllowlist.restore(domain: domain, target: target, key: key)
+        queueRestore(domain: domain, target: target, key: key) { ok, changed in
             if ok && changed && (restartMenuBar || !Self.iconReturnsWithoutRestart(signals: signals)) {
                 Self.runProcess("/usr/bin/killall", arguments: ["MenuBarAgent"])
             }
             DispatchQueue.main.async { completion(ok) }
+        }
+    }
+
+    /// Quitting waits for the restore's writes from the moment it's queued, but not for `afterWrites`.
+    private func queueRestore(domain: String, target: String, key: String,
+                              afterWrites: @escaping @Sendable (_ ok: Bool, _ changed: Bool) -> Void) {
+        pendingWrites.enter()
+        workQueue.async { [pendingWrites] in
+            let changed = ControlCenterAllowlist.hasSavedOriginals
+            let ok = ControlCenterAllowlist.restore(domain: domain, target: target, key: key)
+            pendingWrites.leave()
+            afterWrites(ok, changed)
         }
     }
 
@@ -633,6 +650,47 @@ final class ControlCenterMenuBarHider {
         }
     }
 
+    /// Allows the icon, waits for `confirm`, then disallows it again, even if Disbar stopped meanwhile.
+    /// False if the session had already ended, in which case nothing is written.
+    private nonisolated func flipEntry(session started: Int, domain: String, target: String,
+                                       confirm: () -> Void, beforeDisallow: () -> Void = {}) -> Bool {
+        // Entering under the session's lock means a flip either starts before `bumpSession()`, where
+        // quitting waits for it, or not at all.
+        let began = session.withLock { current in
+            guard current == started else { return false }
+            pendingWrites.enter()
+            return true
+        }
+        guard began else { return false }
+        defer { pendingWrites.leave() }
+        if ControlCenterAllowlist.writeTrackedEntry(domainPath: domain, targetBundleID: target, allowed: true) {
+            confirm()
+        }
+        beforeDisallow()
+        _ = ControlCenterAllowlist.writeTrackedEntry(domainPath: domain, targetBundleID: target, allowed: false)
+        return true
+    }
+
+    /// How long a flip leaves the icon allowed when the log can't tell whether MenuBarAgent noticed.
+    private nonisolated static let blindConfirmTimeout: TimeInterval = 1.5
+    /// A busy MenuBarAgent can take several seconds to notice, as right after login. If the entry is
+    /// disallowed again before then, it can miss the change and keep the icon.
+    private nonisolated static let busyConfirmTimeout: TimeInterval = 10
+
+    /// Waits for `changed`, MenuBarAgent's log message about the allowed write. True if it came.
+    /// Ends early when cancelled, or once the log detaches (but not before `blindConfirmTimeout`).
+    private nonisolated static func waitForConfirmation(_ changed: DispatchSemaphore, timeout: TimeInterval,
+                                                        isAttached: () -> Bool, cancelled: () -> Bool) -> Bool {
+        let start = ProcessInfo.processInfo.systemUptime
+        while true {
+            let elapsed = ProcessInfo.processInfo.systemUptime - start
+            let done = elapsed >= timeout || cancelled() || (elapsed >= blindConfirmTimeout && !isAttached())
+            let slice = done ? 0 : min(timeout - elapsed, 0.25)
+            if changed.wait(timeout: .now() + slice) == .success { return true }
+            if done { return false }
+        }
+    }
+
     /// Flip the live allowlist only after repeated AX hits on the target icon.
     private func removeIconIfVisible(manual: Bool) {
         guard isRunning || manual, hidesIcon else {
@@ -725,19 +783,24 @@ final class ControlCenterMenuBarHider {
             }
 
             var removed = false
-            let attempted = stable != nil
-            if attempted {
+            var attempted = false
+            if stable != nil {
                 // Live allowed -> disallowed transition. MenuBarAgent only unregisters the
                 // icon's scene when it observes this change while running (no restart, no mouse).
                 let waiter = signals?.arm()
-                _ = ControlCenterAllowlist.writeTrackedEntry(domainPath: domain, targetBundleID: target, allowed: true)
-                if let waiter {
-                    // This event covers the whole allowlist. Always verify removal via AX.
-                    _ = waiter.wait(timeout: .now() + 0.5)
-                } else {
-                    Thread.sleep(forTimeInterval: 1.5)
-                }
-                _ = ControlCenterAllowlist.writeTrackedEntry(domainPath: domain, targetBundleID: target, allowed: false)
+                attempted = self?.flipEntry(session: startedSession, domain: domain, target: target, confirm: {
+                    if let waiter {
+                        // This event covers the whole allowlist. Always verify removal via AX.
+                        _ = waiter.wait(timeout: .now() + 0.5)
+                    } else {
+                        // Nothing signals this one: it's a sleep that ends early when Disbar stops.
+                        _ = Self.waitForConfirmation(DispatchSemaphore(value: 0), timeout: Self.blindConfirmTimeout,
+                                                     isAttached: { false },
+                                                     cancelled: { self?.currentSession != startedSession })
+                    }
+                }) ?? false
+            }
+            if attempted {
                 // Verify the icon actually went away.
                 let verification: TimeInterval = firstLoginFlip ? 1.2 : 3
                 let verifyDeadline = Date().addingTimeInterval(verification)
@@ -850,13 +913,22 @@ final class ControlCenterMenuBarHider {
         return episodeActive
     }
 
-    /// The macOS version on which MenuBarAgent has logged an unregister after one of our flips.
-    private nonisolated static let unregisterProvenKey = "FallbackUnregisterProvenOS"
-    private nonisolated static var unregisterProven: Bool {
-        UserDefaults.standard.string(forKey: unregisterProvenKey) == ProcessInfo.processInfo.operatingSystemVersionString
+    /// MenuBarAgent log messages Disbar relies on. A macOS update can change their wording, so each
+    /// counts as proven only on the macOS version where one of our flips has produced it.
+    private enum LogProof: String {
+        case unregister = "FallbackUnregisterProvenOS"
+        case preferenceChange = "FallbackPreferenceChangeProvenOS"
+
+        var isProven: Bool {
+            UserDefaults.standard.string(forKey: rawValue) == ProcessInfo.processInfo.operatingSystemVersionString
+        }
+        func note() {
+            UserDefaults.standard.set(ProcessInfo.processInfo.operatingSystemVersionString, forKey: rawValue)
+        }
     }
-    private nonisolated static func noteUnregisterProven() {
-        UserDefaults.standard.set(ProcessInfo.processInfo.operatingSystemVersionString, forKey: unregisterProvenKey)
+
+    private nonisolated static func confirmTimeout(streamAttached: Bool, preferenceChangeProven: Bool) -> TimeInterval {
+        streamAttached && preferenceChangeProven ? busyConfirmTimeout : blindConfirmTimeout
     }
 
     /// The same live allowed -> disallowed flip as with Protection Override, but confirmed by
@@ -932,25 +1004,25 @@ final class ControlCenterMenuBarHider {
                     outcome = .removed
                 } else {
                     let flipStart = Date()
-                    let preferenceChanged = signals?.arm()
-                    _ = ControlCenterAllowlist.writeTrackedEntry(domainPath: domain, targetBundleID: target, allowed: true)
-                    if let preferenceChanged, streamAttached {
-                        // A busy MenuBarAgent can take several seconds to notice, as right after login.
-                        // If the entry is disallowed again before then, it can miss the change and keep the icon.
-                        let deadline = Date().addingTimeInterval(10)
-                        while Date() < deadline, !cancelled(),
-                              preferenceChanged.wait(timeout: .now() + 0.25) != .success {}
-                    } else {
-                        Thread.sleep(forTimeInterval: 1.5)
-                    }
-                    if cancelled() {
-                        // Never leave the icon allowed. A restore queued behind this still wins.
-                        _ = ControlCenterAllowlist.writeTrackedEntry(domainPath: domain, targetBundleID: target, allowed: false)
+                    // Without a log nothing signals this, so the flip waits out the short timeout.
+                    let preferenceChanged = signals?.arm() ?? DispatchSemaphore(value: 0)
+                    let timeout = Self.confirmTimeout(streamAttached: streamAttached,
+                                                      preferenceChangeProven: LogProof.preferenceChange.isProven)
+                    var confirmed = false
+                    var unregistered: DispatchSemaphore?
+                    var disallowedAt = flipStart
+                    let flipped = self?.flipEntry(session: startedSession, domain: domain, target: target, confirm: {
+                        confirmed = Self.waitForConfirmation(preferenceChanged, timeout: timeout,
+                                                             isAttached: { signals?.isStreamReady == true },
+                                                             cancelled: cancelled)
+                    }, beforeDisallow: {
+                        unregistered = signals?.armUnregister()
+                        disallowedAt = Date()
+                    }) ?? false
+                    if confirmed { LogProof.preferenceChange.note() }
+                    if !flipped || cancelled() {
                         outcome = .cancelled
                     } else {
-                        let unregistered = signals?.armUnregister()
-                        let disallowedAt = Date()
-                        _ = ControlCenterAllowlist.writeTrackedEntry(domainPath: domain, targetBundleID: target, allowed: false)
                         var removed = false
                         let deadline = Date().addingTimeInterval(3)
                         while Date() < deadline, !cancelled() {
@@ -967,13 +1039,13 @@ final class ControlCenterMenuBarHider {
                         let sawSnapshot = signals?.snapshotRegistered(since: flipStart) == true
                         outcome = cancelled() ? .cancelled : Self.fallbackOutcome(
                             removed: removed, streamAttached: streamAttached,
-                            iconExpected: expectedUpFront || sawSnapshot, unregisterProven: Self.unregisterProven)
+                            iconExpected: expectedUpFront || sawSnapshot, unregisterProven: LogProof.unregister.isProven)
                     }
                 }
 
                 switch outcome {
                 case .removed:
-                    Self.noteUnregisterProven()
+                    LogProof.unregister.note()
                     Self.noteIconVisible(inLaunchWindow: inLaunchWindow)
                     _ = Self.noteIconAbsent() // starts the hidden clock; it counts once the icon stays away
                     Self.log.notice("Menu bar icon scenes unregistered after the live flip")

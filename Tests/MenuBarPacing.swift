@@ -86,6 +86,7 @@ extension ControlCenterMenuBarHider {
         #if DISBAR_TEST
         await testEarlyClientDetection()
         await ControlCenterMenuBarHider.testRestore()
+        ControlCenterMenuBarHider.testInterruptedFlips()
         #endif
         let old = Process()
         old.executableURL = URL(fileURLWithPath: "/bin/sleep")
@@ -401,6 +402,148 @@ extension ControlCenterMenuBarHider {
         let ok = await M.restore()
         precondition(ok && M.persistedHiddenClients() == ["original"])
         print("PASS: uninstall restores original opt-outs")
+    }
+}
+
+extension ControlCenterMenuBarHider {
+    /// Not async, so main stays blocked throughout, as it is while Disbar quits.
+    static func testInterruptedFlips() {
+        let target = "org.disbar.fixture.\(getpid()).flip"
+        let group = target + ".group"
+        let domain = NSHomeDirectory() + "/Library/Preferences/" + group
+        let defaults = UserDefaults.standard
+        defer {
+            for name in [group, target, ProcessInfo.processInfo.processName] {
+                defaults.removePersistentDomain(forName: name)
+            }
+        }
+        let pair: [Any] = [["bundle": ["_0": target]], ["isAllowed": true, "extra": "keep"] as [String: Any]]
+        let hex = try! PropertyListSerialization.data(fromPropertyList: pair, format: .binary, options: 0)
+            .map { String(format: "%02x", $0) }.joined()
+        precondition(runProcess("/usr/bin/defaults", arguments: ["write", domain, "trackedApplications", "-data", hex]) == 0)
+        @Sendable func isAllowed() -> Bool {
+            let entries = try! ControlCenterAllowlist.readTrackedArray(domainPath: domain)
+            return (entries[1] as! [String: Any])["isAllowed"] as! Bool
+        }
+        @Sendable func seconds(_ body: () -> Void) -> TimeInterval {
+            let start = ProcessInfo.processInfo.systemUptime
+            body()
+            return ProcessInfo.processInfo.systemUptime - start
+        }
+
+        // The long wait needs an attached log whose wording is proven on this macOS version.
+        precondition(confirmTimeout(streamAttached: true, preferenceChangeProven: true) == 10)
+        precondition(confirmTimeout(streamAttached: true, preferenceChangeProven: false) == 1.5)
+        precondition(confirmTimeout(streamAttached: false, preferenceChangeProven: true) == 1.5)
+        precondition(!LogProof.preferenceChange.isProven)
+        LogProof.preferenceChange.note()
+        precondition(LogProof.preferenceChange.isProven && !LogProof.unregister.isProven)
+        defaults.set("Version 1.0 (Build 1A1)", forKey: LogProof.preferenceChange.rawValue)
+        precondition(!LogProof.preferenceChange.isProven)
+
+        // The waits run beside each other to keep this quick.
+        DispatchQueue.concurrentPerform(iterations: 4) { test in
+            let changed = DispatchSemaphore(value: 0)
+            let start = ProcessInfo.processInfo.systemUptime
+            func after(_ delay: TimeInterval) -> Bool { ProcessInfo.processInfo.systemUptime - start >= delay }
+            var confirmed = false
+            let took = seconds {
+                switch test {
+                case 0: // A busy MenuBarAgent confirms late.
+                    DispatchQueue.global().asyncAfter(deadline: .now() + 2) { changed.signal() }
+                    confirmed = waitForConfirmation(changed, timeout: 10, isAttached: { true }, cancelled: { false })
+                case 1: // Unproven wording: give up at 1.5 s.
+                    confirmed = waitForConfirmation(changed, timeout: 1.5, isAttached: { true }, cancelled: { false })
+                case 2: // Disbar stops.
+                    confirmed = waitForConfirmation(changed, timeout: 10, isAttached: { true }, cancelled: { after(0.3) })
+                default: // The log detaches early, which never makes the wait shorter than 1.5 s.
+                    confirmed = waitForConfirmation(changed, timeout: 10, isAttached: { !after(0.3) }, cancelled: { false })
+                }
+            }
+            precondition(confirmed == (test == 0), "Wait \(test) returned \(confirmed)")
+            let expected = [1.9..<6, 1.4..<5, 0.2..<1.4, 1.4..<5][test]
+            precondition(expected.contains(took), "Wait \(test) took \(took) s")
+        }
+        print("PASS: a flip waits longer for a busy MenuBarAgent, but not with an unproven, detached or stopped log")
+
+        let hider = ControlCenterMenuBarHider()
+        /// Starts a flip on the work queue and returns once the entry is allowed.
+        func beginFlip(confirmedBy changed: DispatchSemaphore = DispatchSemaphore(value: 0)) {
+            let started = hider.currentSession
+            let waiting = DispatchSemaphore(value: 0)
+            hider.workQueue.async {
+                _ = hider.flipEntry(session: started, domain: domain, target: target, confirm: {
+                    waiting.signal()
+                    _ = waitForConfirmation(changed, timeout: 10, isAttached: { true },
+                                            cancelled: { hider.currentSession != started })
+                })
+            }
+            waiting.wait()
+            precondition(isAllowed())
+        }
+
+        var steps: [String] = []
+        precondition(hider.flipEntry(session: hider.currentSession, domain: domain, target: target,
+                                     confirm: { steps.append("confirm \(isAllowed())") },
+                                     beforeDisallow: { steps.append("disallow \(isAllowed())") }))
+        precondition(steps == ["confirm true", "disallow true"] && !isAllowed())
+        beginFlip()
+        hider.bumpSession()
+        precondition(seconds { hider.workQueue.sync {} } < 5)
+        precondition(!isAllowed())
+        print("PASS: a flip ends disallowed, also when it's cancelled between its writes")
+
+        let ended = hider.currentSession
+        hider.bumpSession()
+        precondition(ControlCenterAllowlist.restore(domain: domain, target: target, key: "example") && isAllowed())
+        precondition(!hider.flipEntry(session: ended, domain: domain, target: target,
+                                      confirm: { preconditionFailure("A flip began after its session ended") }))
+        precondition(isAllowed() && !ControlCenterAllowlist.hasSavedOriginals)
+        precondition(hider.pendingWrites.wait(timeout: .now()) == .success)
+        print("PASS: a flip can't begin once its session has ended")
+
+        // MenuBarAgent confirms while Disbar quits: the flip finishes normally.
+        let changed = DispatchSemaphore(value: 0)
+        beginFlip(confirmedBy: changed)
+        DispatchQueue.global().asyncAfter(deadline: .now() + 0.3) { changed.signal() }
+        precondition(seconds { hider.stopForTermination() } < 1.4)
+        precondition(!isAllowed())
+        // It never confirms: quitting cancels the flip, which still disallows the entry.
+        beginFlip()
+        hider.stopForTermination()
+        precondition(!isAllowed(), "Quitting mid-flip left the icon allowed")
+        print("PASS: quitting mid-flip leaves the entry disallowed")
+
+        // Work without outstanding writes, such as a flip that's only settling, doesn't hold up quitting.
+        let release = DispatchSemaphore(value: 0)
+        hider.isFlipping = true
+        hider.workQueue.async { _ = release.wait(timeout: .now() + 4) }
+        let unrelated = seconds { hider.stopForTermination() }
+        precondition(unrelated < 1, "Quitting waited \(unrelated) s for unrelated work")
+        release.signal()
+        hider.workQueue.sync {}
+        hider.isFlipping = false
+        print("PASS: quitting doesn't wait for unrelated work")
+
+        // Hiding is turned off mid-flip and Disbar quits before the restore has run.
+        beginFlip()
+        hider.bumpSession()
+        hider.workQueue.async { Thread.sleep(forTimeInterval: 0.5) }
+        hider.queueRestore(domain: domain, target: target, key: "example") { ok, changed in
+            precondition(ok && changed)
+            _ = release.wait(timeout: .now() + 4) // The check that follows a restore.
+        }
+        precondition(seconds { hider.stopForTermination() } < 2.4)
+        precondition(NSArray(array: try! ControlCenterAllowlist.readTrackedArray(domainPath: domain)).isEqual(to: pair))
+        release.signal()
+        hider.workQueue.sync {}
+        print("PASS: quitting waits for a restore's writes, but not for the check after it")
+
+        hider.pendingWrites.enter()
+        let stuck = seconds { hider.stopForTermination() }
+        hider.pendingWrites.leave()
+        precondition(stuck > 2 && stuck < 4, "Quitting took \(stuck) s with a stuck write")
+        print("PASS: quitting gives up on a stuck write")
     }
 }
 
