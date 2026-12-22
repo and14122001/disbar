@@ -23,7 +23,7 @@ struct FormRowLabel<Icon: View>: View {
 }
 
 extension FormRowLabel where Icon == EmptyView {
-    init(title: String, subtitle: String? = nil) {
+    init(title: Text, subtitle: Text? = nil) {
         self.init(title: title, subtitle: subtitle) { EmptyView() }
     }
 }
