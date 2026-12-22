@@ -5,7 +5,10 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>en</string>
 	<key>CFBundleLocalizations</key>
-	<array><string>en</string><string>zh-Hant</string></array>
+	<array>
+		<string>en</string>
+		<string>zh-Hant</string>
+	</array>
 	<key>CFBundleDisplayName</key>
 	<string>Disbar</string>
 	<key>CFBundleExecutable</key>
