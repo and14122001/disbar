@@ -18,6 +18,7 @@ The user decides based on this review whether to merge or release, so a wrong "l
 
 ## 2. Read it yourself first
 
+- **Security comes first for contributor PRs.** Follow **Contributor code: read it before running it** in `AGENTS.md`: read every changed line before any build, test or launch, including by the reviewer in step 3. `build.sh` signs with the Developer ID certificate and `scripts/release.sh` holds the notary and Sparkle keys, so if those or the other files listed there changed, show the user the diff and wait.
 - **Contributor PRs:**
   - Is the problem real, and is this a good way to solve it? Check the claim the way `triage-issues` checks an issue.
   - Is there a simpler or more native way?
@@ -37,7 +38,6 @@ The user decides based on this review whether to merge or release, so a wrong "l
   - changes outside the stated purpose: deleted doc comments, reformatting, rewritten English text;
   - breaks with `AGENTS.md` structure;
   - whether it's Apple's current recommended way (use the `swiftui-pro` and `swift-concurrency` skills).
-- **Security, for contributor PRs:** read every change to `build.sh`, `scripts/`, `Info.plist`, entitlements, the Sparkle setup and `Vendor/` *before* building. `build.sh` signs with the Developer ID certificate, and `scripts/release.sh` holds the notary and Sparkle keys. If any of those changed, show the user the diff and wait before running anything.
 
 ## 3. One independent reviewer
 
@@ -79,4 +79,5 @@ Also check the reviewer's own claims. If it says the tests passed, see its outpu
 - regressions and blast radius, if anything turned up;
 - code without tests;
 - the test and build output;
+- for contributor PRs, the security result: the SHA you read in full, what you found, and what you ran;
 - for contributor PRs, the author line and the reply to post.

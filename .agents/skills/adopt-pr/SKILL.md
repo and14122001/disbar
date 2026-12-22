@@ -11,13 +11,14 @@ Credit matters a great deal here: the user once rewrote history after a release 
 
 ## 1. Before starting
 
-- **Review first.** Run the `review-pr` skill on the PR, unless that was just done in this conversation. Its security step comes first: never build a contributor's branch without first reading their changes to `build.sh`, `scripts/` or `Vendor/`.
+- **Review first.** Run the `review-pr` skill on the PR, unless that was just done in this conversation. Its security step comes first: follow **Contributor code: read it before running it** in `AGENTS.md`, and never build, test or launch their branch until you have read every changed line. If they've pushed since the review, read the new commits too.
 - **For a PR, note:**
   - the author's trailer, from `scripts/coauthor.sh <login>`;
   - the related issues;
   - anyone else who helped, such as testers or people who pointed to the idea. They go in the release notes.
 - **For another project's idea** (NoLive, Protectionless and similar):
   - Check the license before reusing any code. Prefer writing the idea yourself over copying.
+  - Read any code from the other project in full before running it, under the same rule.
   - If code is copied, keep its license notice.
   - Note the project's URL and the contributors whose work informed the change.
 
