@@ -42,6 +42,7 @@ extension ControlCenterMenuBarHider {
         ready.flipped(at: 16)
         precondition(!ready.replacementReady(at: 17) && ready.flipAfter == 26)
         print("PASS: scene sender PID, unrelated logs, fast flip and preserved backoff")
+        testExpectedIcon()
         var clock = MenuBarPacing()
         precondition(clock.restartAfter == 0 && clock.flipAfter == 0)
         noteIconVisible(inLaunchWindow: true)
@@ -77,9 +78,170 @@ extension ControlCenterMenuBarHider {
     }
 }
 
+extension ControlCenterMenuBarHider {
+    /// The icon coming back when the screen is unlocked, as after display sleep (#39).
+    static func testExpectedIcon() {
+        let shown = "2026-12-22 12:26:23.271 Df AXVisualSupportAgent[902:1f09] [com.apple.accessibility.AXVisualSupportAgent:DisplayInUsePresentation] Showing the menu extra (reason: hiddenBySource)"
+        precondition(LiveActivityLogWatcher.classify(line: shown) == .menuExtraShown)
+
+        let start = Date()
+        var expectation = IconExpectation()
+        precondition(!expectation.isActive(at: start))
+        precondition(expectation.settle(at: start, normally: 3) == 3)
+        precondition(expectation.deadline(start: start, at: start, normalSettle: 3) == start.addingTimeInterval(4))
+        // A routine check began just before the unlock. It must speed up, and look long enough.
+        let unlock = start.addingTimeInterval(3.5)
+        expectation.note(since: unlock.addingTimeInterval(-1), at: unlock)
+        precondition(expectation.isActive(at: unlock) && expectation.since == start.addingTimeInterval(2.5))
+        precondition(expectation.settle(at: unlock, normally: 3) == 0.3)
+        precondition(abs(expectation.deadline(start: start, at: unlock, normalSettle: 3)
+            .timeIntervalSince(unlock) - 4.3) < 0.001)
+        // A check that starts later gets its full time too.
+        let later = unlock.addingTimeInterval(5)
+        precondition(abs(expectation.deadline(start: later, at: later, normalSettle: 3)
+            .timeIntervalSince(later) - 4.3) < 0.001)
+        precondition(!expectation.isActive(at: unlock.addingTimeInterval(15)))
+        expectation.cancel()
+        precondition(!expectation.isActive(at: unlock))
+        print("PASS: a running check speeds up once the icon is expected")
+
+        // Flips that worked don't hold up the next icon macOS adds.
+        var woken = MenuBarPacing()
+        for wake in stride(from: 100.0, through: 220, by: 30) {
+            woken.iconReplaced(at: wake)
+            precondition(woken.canFlip(at: wake, pending: false, remaining: 1, failures: 0, limit: 2))
+            woken.flipped(at: wake)
+            precondition(!woken.canFlip(at: wake + 5, pending: false, remaining: 1, failures: 0, limit: 2))
+        }
+        // MenuBarAgent still gets its time to start.
+        var restarting = MenuBarPacing()
+        restarting.restarted(at: 10)
+        restarting.iconReplaced(at: 12)
+        precondition(restarting.flipAfter == 20 && restarting.restartAfter == 40)
+        print("PASS: a new icon after a successful flip skips the backoff")
+    }
+}
+
+/// The log is read off the main thread, where a closure isolated to the main actor crashes.
+@MainActor func testLogReader() async {
+    let attached = OSAllocatedUnfairLock(initialState: false)
+    let watcher = LiveActivityLogWatcher(interceptor: IconInterceptor { _ in true },
+                                         onReady: { attached.withLock { $0 = true } }, onConnection: { _ in }) { _ in }
+    watcher.start()
+    for _ in 0..<200 where !attached.withLock({ $0 }) { try? await Task.sleep(for: .milliseconds(100)) }
+    precondition(attached.withLock { $0 }, "the log stream never attached")
+    watcher.stop()
+    try? await Task.sleep(for: .milliseconds(300))
+    print("PASS: the log stream attaches and is read off the main thread")
+}
+
+/// Hiding a new icon as it registers (#39).
+func testInterceptor() {
+    let writes = OSAllocatedUnfairLock(initialState: [Bool]())
+    func written() -> [Bool] { writes.withLock { let all = $0; $0 = []; return all } }
+    func settle() { Thread.sleep(forTimeInterval: 0.15) }
+    let interceptor = IconInterceptor(armDelay: 0.05, createDelay: 0.05) { allowed in writes.withLock { $0.append(allowed) }; return true }
+
+    interceptor.iconRemoved()
+    settle()
+    precondition(written().isEmpty && !interceptor.isArmed, "does nothing until started")
+
+    interceptor.start()
+    interceptor.iconRegistered()
+    settle()
+    precondition(written().isEmpty && interceptor.caughtAt == .distantPast, "an icon it wasn't ready for is left to the flips")
+
+    interceptor.iconRemoved()
+    settle()
+    precondition(written() == [true] && interceptor.isArmed)
+    interceptor.iconRegistered()
+    precondition(interceptor.isArmed, "a change before the item exists would be ignored")
+    interceptor.iconCreated()
+    interceptor.iconRegistered() // each icon registers several scenes
+    settle()
+    precondition(written() == [false] && !interceptor.isArmed && interceptor.isSettling(at: Date()))
+
+    // Without the line about the item, the icon is hidden a moment later.
+    interceptor.iconRemoved()
+    settle()
+    interceptor.iconRegistered()
+    settle()
+    precondition(written() == [true, false] && !interceptor.isArmed)
+
+    // Allowing the entry once an icon is there would leave it showing.
+    interceptor.iconRemoved()
+    interceptor.iconRegistered()
+    settle()
+    precondition(written().isEmpty && !interceptor.isArmed)
+    interceptor.arm { interceptor.iconRegistered(); return true }
+    settle()
+    precondition(written().isEmpty && !interceptor.isArmed)
+    interceptor.arm { false }
+    settle()
+    precondition(written().isEmpty)
+
+    // Quitting and a detached log leave the entry disallowed, restoring leaves it alone.
+    interceptor.arm { true }
+    settle()
+    interceptor.disarm()
+    settle()
+    precondition(written() == [true, false])
+    interceptor.arm { true }
+    settle()
+    interceptor.stop()
+    precondition(written() == [true, false])
+    interceptor.start()
+    interceptor.arm { true }
+    settle()
+    interceptor.abandon()
+    precondition(written() == [true] && !interceptor.isArmed)
+
+    // The catch uses what was prepared last, and reads the list again only if that fails.
+    let list = OSAllocatedUnfairLock(initialState: 0)
+    let quick = OSAllocatedUnfairLock(initialState: [Int]())
+    let prepared = IconInterceptor(armDelay: 0, createDelay: 0.05, prepareDisallow: {
+        let current = list.withLock { $0 }
+        return { quick.withLock { $0.append(current) }; return current != 3 }
+    }) { allowed in writes.withLock { $0.append(allowed) }; return true }
+    prepared.start()
+    for (version, expected) in [(1, [true]), (3, [true, false])] {
+        prepared.iconRemoved()
+        settle()
+        list.withLock { $0 = version }
+        prepared.allowlistChanged()
+        prepared.iconCreated()
+        settle()
+        precondition(written() == expected && quick.withLock { $0.last } == version)
+    }
+    prepared.stop()
+
+    // Only the icon's own item counts, and only its snapshot scenes mean it was drawn.
+    let signals = WakeSignals()
+    let scene = "2026-12-22 14:20:00.000 Df MenuBarAgent[1:2] [com.apple.FrontBoard:ProcessWorkspace] [osservice<com.apple.accessibility.AXVisualSupportAgent>:9] Registered new scene: <FBWorkspaceScene: 0x1; com.apple.appkit.status-items:972F5202-8026-457F-8CB4-2B78390516D5> (fromRemnant = 0)"
+    let item = "2026-12-22 14:20:00.000 Df MenuBarAgent[1:2] [com.apple.MenuBarAgent:statusItems] Creating status item "
+    let id = "2B78390516D5"
+    let presentation = scene.replacingOccurrences(of: id, with: id + "-Variant[Presentation]")
+    let snapshot = scene.replacingOccurrences(of: id, with: id + "-Variant[ActiveSnapshot-6-1]")
+    precondition(!signals.observe(item + "0000-0, isAllowed: true"), "another app's item")
+    signals.observe(presentation)
+    precondition(signals.observe(item + "AAAA-1, isAllowed: true"))
+    signals.observe(scene)
+    precondition(!signals.isIconDrawn)
+    signals.observe(snapshot)
+    precondition(!signals.observe(item + "BBBB-2, isAllowed: true"), "more scenes of the same icon, then another app's item")
+    precondition(signals.isIconDrawn)
+    signals.observe(snapshot.replacingOccurrences(of: "Registered new", with: "Unregistering"))
+    precondition(!signals.isIconDrawn)
+    signals.observe(presentation.replacingOccurrences(of: "972F5202", with: "CB35B5E5"))
+    precondition(signals.observe(item + "CCCC-3, isAllowed: true") && !signals.isIconDrawn)
+    print("PASS: a new icon is caught with one change, and never while one is already showing")
+}
+
 @main enum TestRunner {
     @MainActor static func main() async throws {
         ControlCenterMenuBarHider.testPacing()
+        testInterceptor()
+        await testLogReader()
         testFallbackLogSignals()
         ControlCenterMenuBarHider.testFallbackPacing()
         testHiddenClients()
@@ -311,6 +473,12 @@ extension ControlCenterMenuBarHider {
             let value = entries[1] as! [String: Any]
             precondition(value["extra"] as? String == "keep" && value["isAllowed"] as? Bool == allowed)
         }
+        // A list prepared while the entry is allowed disallows it with one write and keeps the rest.
+        precondition(ControlCenterAllowlist.writeTrackedEntry(domainPath: domain, targetBundleID: target, allowed: true))
+        let list = ControlCenterAllowlist.disallowedList(domainPath: domain, targetBundleID: target)!
+        precondition(ControlCenterAllowlist.write(list, domainPath: domain))
+        let caught = try! ControlCenterAllowlist.readTrackedArray(domainPath: domain)[1] as! [String: Any]
+        precondition(caught["extra"] as? String == "keep" && caught["isAllowed"] as? Bool == false)
         precondition(ControlCenterAllowlist.restore(domain: domain, target: target, key: key))
         precondition(NSArray(array: try! ControlCenterAllowlist.readTrackedArray(domainPath: domain)).isEqual(to: pair))
         precondition(runProcessOutput("/usr/bin/defaults", arguments: ["-currentHost", "read", target, key]) == "1\n")

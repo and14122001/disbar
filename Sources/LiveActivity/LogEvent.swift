@@ -6,6 +6,8 @@ enum LogEvent: Equatable, Sendable {
     case liveActivityActive
     /// AXVisualSupportAgent is showing its fallback menu bar icon.
     case menuExtraShown
+    /// AXVisualSupportAgent took its fallback menu bar icon away, as when the screen locks.
+    case menuExtraRemoved
     /// MenuBarAgent registered a scene for the fallback icon. Snapshot variants also come back
     /// when Disbar's own live flip allows the icon for a moment.
     case statusItemRegistered(isSnapshot: Bool)

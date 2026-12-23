@@ -30,6 +30,8 @@ final class ControlCenterMenuBarHider {
     private var workspaceObservers: [NSObjectProtocol] = []
     private var verifyTimer: Timer?
     private var logWatcher: LiveActivityLogWatcher?
+    /// Hides a new icon before it's drawn. The flips below are for an icon that's already showing.
+    private let interceptor: IconInterceptor
     private var clientWatcher: LiveActivityClientWatcher?
     private var pendingEventWork: [DispatchWorkItem] = []
 
@@ -97,30 +99,44 @@ final class ControlCenterMenuBarHider {
     /// macOS stores the menu bar list in a format Disbar doesn't understand (a newer macOS, #12).
     private(set) var isUnsupported = false
     /// False while the menu bar icon is shown: the watchers then only keep Live Activities hidden.
-    var hidesIcon = true
+    var hidesIcon = true {
+        didSet {
+            // It's also false for a moment while Disbar checks who's in control. New icons are still caught
+            // then; showing the icon goes through `restorePreferences`, which ends that.
+            if isRunning, hidesIcon, !oldValue { startIntercepting() }
+        }
+    }
     /// Called when macOS reports Protection Override activity, so the menu bar icon for untrusted
     /// apps can be re-evaluated.
     var onClientActivity: (@MainActor (_ hold: Bool) -> Void)?
     private(set) var isApplied: Bool = false
     private(set) var iconCurrentlyVisible: Bool = false
 
-    private var controlCenterPrefsDir: URL {
+    private nonisolated static var controlCenterPrefsDir: URL {
         FileManager.default.homeDirectoryForCurrentUser
             .appendingPathComponent("Library/Group Containers/group.com.apple.controlcenter/Library/Preferences")
     }
 
-    private var controlCenterDomainPath: String {
+    private nonisolated static var controlCenterDomainPath: String {
         controlCenterPrefsDir
             .appendingPathComponent("group.com.apple.controlcenter")
             .path
     }
 
     private var controlCenterPlistURL: URL {
-        controlCenterPrefsDir
+        Self.controlCenterPrefsDir
             .appendingPathComponent("group.com.apple.controlcenter.plist")
     }
 
-    private init() {}
+    private init() {
+        let domain = Self.controlCenterDomainPath, target = targetBundleID
+        interceptor = IconInterceptor(prepareDisallow: {
+            guard let list = ControlCenterAllowlist.disallowedList(domainPath: domain, targetBundleID: target) else { return nil }
+            return { ControlCenterAllowlist.write(list, domainPath: domain) }
+        }) { allowed in
+            ControlCenterAllowlist.writeTrackedEntry(domainPath: domain, targetBundleID: target, allowed: allowed)
+        }
+    }
 
     /// Checks whether this process can read (scoped access or Full Disk Access) the Control Center group container.
     var hasFullDiskAccess: Bool { Self.fullDiskAccessGranted() }
@@ -152,7 +168,10 @@ final class ControlCenterMenuBarHider {
         // The log watcher comes first so the first pass can already confirm hides through it.
         lastConnectedAgent = NSRunningApplication.runningApplications(
             withBundleIdentifier: "com.apple.MenuBarAgent").first?.processIdentifier
-        logWatcher = LiveActivityLogWatcher(onConnection: { [weak self] pid in
+        if hidesIcon { interceptor.start() }
+        logWatcher = LiveActivityLogWatcher(interceptor: interceptor, onReady: { [weak self] in
+            self?.interceptFirstIcon()
+        }, onConnection: { [weak self] pid in
             self?.handleAgentConnection(pid)
         }) { [weak self] event in
             self?.handleLogEvent(event)
@@ -188,12 +207,22 @@ final class ControlCenterMenuBarHider {
         verifyTimer?.tolerance = 3.0
     }
 
+    private func startIntercepting() {
+        interceptor.start()
+        if logWatcher?.signals.isStreamReady == true { interceptFirstIcon() }
+    }
+
+    /// Catches the next icon even if Disbar hasn't seen one go away, as long as there's none now.
+    private nonisolated func interceptFirstIcon() {
+        workQueue.async { [interceptor] in interceptor.arm(ifAbsent: Self.isIconKnownAbsent) }
+    }
+
     /// Stops background watchers without reverting the Control Center preference.
     func stopWatchers() {
         bumpSession()
         guard isRunning else { return }
         isRunning = false
-        iconExpectedUntil = .distantPast
+        expectation.withLock { $0.cancel() }
         pendingEventWork.forEach { $0.cancel() }
         verifyTimer?.invalidate()
         verifyTimer = nil
@@ -201,6 +230,7 @@ final class ControlCenterMenuBarHider {
         cancelBlindFlips()
         connectedAgent = nil
         lastConnectedAgent = nil
+        interceptor.stop()
         logWatcher?.stop()
         logWatcher = nil
         clientWatcher?.stop()
@@ -244,14 +274,15 @@ final class ControlCenterMenuBarHider {
             stopWatchers()
         } else {
             bumpSession()
-            iconExpectedUntil = .distantPast
+            expectation.withLock { $0.cancel() }
             replacementRetry?.cancel()
             cancelBlindFlips()
         }
+        interceptor.abandon()
         isApplied = false
         iconCurrentlyVisible = false
         statusError = nil
-        let domain = controlCenterDomainPath
+        let domain = Self.controlCenterDomainPath
         let target = targetBundleID
         let key = statusItemKey
         let signals = logWatcher?.signals
@@ -334,6 +365,10 @@ final class ControlCenterMenuBarHider {
         case .liveActivityActive:
             handleActivity()
         case .menuExtraShown:
+            // Comes back whenever the screen is unlocked, as after display sleep, which posts no
+            // `didWakeNotification`. Its scenes can be logged before this runs on main.
+            expectIcon(since: Date().addingTimeInterval(-1), schedulesFlip: false)
+            if consecutiveFlipFailures == 0 { pacing.iconReplaced(at: uptime) }
             if hidesIcon, !AXIsProcessTrusted() {
                 Self.interruptAbsence()
                 scheduleBlindFlip(.logSignal)
@@ -345,8 +380,8 @@ final class ControlCenterMenuBarHider {
             if isSnapshot && (isFlipping || Date().timeIntervalSince(lastBlindFlipFinished) < 2) { return }
             Self.interruptAbsence()
             scheduleBlindFlip(.logSignal)
-        case .statusItemUnregistered, .trackedPreferencesChanged:
-            break // WakeSignals reads these on the log thread.
+        case .menuExtraRemoved, .statusItemUnregistered, .trackedPreferencesChanged:
+            break // The interceptor and WakeSignals read these on the log thread.
         }
     }
 
@@ -367,7 +402,7 @@ final class ControlCenterMenuBarHider {
             self.expectIcon()
             self.ensureHidden()
         }
-        if Date() < iconExpectedUntil {
+        if expectation.withLock({ $0.isActive(at: Date()) }) {
             ensureHidden()
         }
         // A new event restarts the schedule, so a burst of events runs it once.
@@ -385,10 +420,12 @@ final class ControlCenterMenuBarHider {
         }
     }
 
-    /// macOS is about to show the icon (the Mac woke, or the user just hid a Live Activity): remove it
-    /// as soon as MenuBarAgent registers it instead of waiting for it to stay on screen for 3 s.
-    func expectIcon(schedulesFlip: Bool = true) {
-        iconExpectedUntil = Date().addingTimeInterval(15)
+    /// macOS is about to show the icon (the Mac woke, the screen was unlocked, or the user just hid a
+    /// Live Activity): remove it as soon as MenuBarAgent registers it instead of waiting for it to stay
+    /// on screen for 3 s. Scenes registered from `since` on belong to that icon.
+    func expectIcon(since: Date = Date(), schedulesFlip: Bool = true) {
+        expectation.withLock { $0.note(since: since, at: Date()) }
+        quickFlipMissed = false
         if schedulesFlip { scheduleBlindFlip(.expected) }
     }
 
@@ -406,7 +443,7 @@ final class ControlCenterMenuBarHider {
         guard !isApplying, forceRestart || !isFlipping else { return }
         isApplying = true
 
-        let domain = controlCenterDomainPath
+        let domain = Self.controlCenterDomainPath
         let target = targetBundleID
         let key = statusItemKey
         let canRestart = !restartPending && (forceRestart ||
@@ -433,7 +470,7 @@ final class ControlCenterMenuBarHider {
         let confirmsQuietly = !forceRestart && !trusted && Self.episodeActive && Self.isAbsenceClockRunning
         let startedSession = currentSession
 
-        workQueue.async { [weak self] in
+        workQueue.async { [weak self, interceptor] in
             // Re-check on screen right before escalating so a stale flag never triggers a restart.
             var escalate = false
             var confirmedHidden = false
@@ -458,7 +495,8 @@ final class ControlCenterMenuBarHider {
             let result = ControlCenterAllowlist.applyIfNeeded(
                 domainPath: domain,
                 targetBundleID: target,
-                statusItemKey: key
+                statusItemKey: key,
+                leavesAllowed: { interceptor.isArmed }
             )
             let requested = forceRestart || escalate
 
@@ -584,9 +622,11 @@ final class ControlCenterMenuBarHider {
     }
 
     private var didStartOnce = false
-    /// Until then the icon is known to be on its way (after wake, or right after the user hid a Live
-    /// Activity), so the first removal skips the settle delay.
-    private var iconExpectedUntil: Date = .distantPast
+    /// Read by a check while it runs: one that began before the icon was expected must speed up too,
+    /// because no other check starts until it ends.
+    private let expectation = OSAllocatedUnfairLock(initialState: IconExpectation())
+    /// MenuBarAgent missed the quick flip of an expected icon, so the next flip holds for longer.
+    private var quickFlipMissed = false
     private var launchWindowEnds: Date = .distantPast
 
     /// The icon must stay on screen this long before an automatic attempt, so we don't race
@@ -728,34 +768,53 @@ final class ControlCenterMenuBarHider {
             limit: Self.flipsBeforeRestart) else { return }
 
         isFlipping = true
-        let domain = controlCenterDomainPath
+        let domain = Self.controlCenterDomainPath
         let target = targetBundleID
         let inLaunchWindow = Date() < launchWindowEnds
         let firstLoginFlip = !manual && inLaunchWindow && lastFlipAttempt == .distantPast
-        let waking = !manual && Date() < iconExpectedUntil
-        // After wake, or after the user hides a Live Activity, the item can appear seconds later.
-        // Keep watching for it, but shorten the first flip only. Failed attempts retain normal pacing.
-        let signals = waking && consecutiveFlipFailures == 0 ? logWatcher?.signals : nil
-        let wake = iconExpectedUntil.addingTimeInterval(-15)
+        // Shorten the first flip only. Failed attempts retain normal pacing.
+        let logSignals = !manual && consecutiveFlipFailures == 0 && !quickFlipMissed ? logWatcher?.signals : nil
         let normalSettle = inLaunchWindow ? loginSettleDelay : iconSettleDelay
-        let settle = manual ? 0 : (waking ? 0.3 : normalSettle)
         let startedSession = currentSession
 
-        workQueue.async { [weak self] in
-            // A fresh registration plus an AX hit is enough after wake. Otherwise require 3 stable samples,
-            // and continuously on screen for `settle` seconds (automatic attempts only).
+        workQueue.async { [weak self, expectation, interceptor] in
+            // A fresh registration plus an AX hit is enough for an expected icon. Otherwise require
+            // 3 stable samples, and continuously on screen for `settle` seconds (automatic attempts only).
             var lastState = IconState.unavailable
             var stable: CGRect?
             var prev: CGRect?
             var count = 0
             var firstSeen: Date?
-            let deadline = Date().addingTimeInterval(waking ? 4 : (manual ? 6 : 1) + settle)
-            while Date() < deadline {
-                guard self?.currentSession == startedSession else { break }
+            var armedSince: Date?
+            var signals: WakeSignals?
+            let start = Date()
+            while true {
+                let now = Date()
+                let expected = expectation.withLock { $0 }
+                let waking = !manual && expected.isActive(at: now)
+                let settle = manual ? 0 : expected.settle(at: now, normally: normalSettle)
+                let deadline = manual ? start.addingTimeInterval(6)
+                    : expected.deadline(start: start, at: now, normalSettle: normalSettle)
+                signals = waking ? logSignals : nil
+                guard now < deadline, self?.currentSession == startedSession else { break }
+                if !manual, interceptor.isSettling(at: now) {
+                    Thread.sleep(forTimeInterval: 0.1)
+                    continue
+                }
                 lastState = Self.iconState()
                 if case .unavailable = lastState { Self.interruptAbsence() }
                 if case .visible(let f) = lastState {
-                    if signals?.registered(since: wake) == true {
+                    if !manual, interceptor.isArmed {
+                        // Accessibility sees the icon slightly before MenuBarAgent creates its item. If the
+                        // log doesn't report that, one change still hides the icon.
+                        let since = armedSince ?? now
+                        armedSince = since
+                        if now.timeIntervalSince(since) > 0.6 { interceptor.iconCreated() }
+                        Thread.sleep(forTimeInterval: 0.1)
+                        continue
+                    }
+                    // Accessibility can lag behind an icon that was caught, so that takes several samples.
+                    if signals?.registered(since: expected.since) == true, interceptor.caughtAt < expected.since {
                         stable = f
                         break
                     }
@@ -824,6 +883,9 @@ final class ControlCenterMenuBarHider {
             if removed { confirmedHidden = Self.noteIconAbsent() }
             let observedVisibility = lastState.visible
             let sawHidden = confirmedHidden
+            // A busy MenuBarAgent can read both writes of a quick flip at once and miss the change. Follow
+            // it with a normal flip right away: only that one counts as a failure and starts the backoff.
+            let missedQuickFlip = attempted && !removed && signals != nil && !inLaunchWindow
 
             Task { @MainActor [weak self] in
                 guard let self else { return }
@@ -831,16 +893,19 @@ final class ControlCenterMenuBarHider {
                 guard self.currentSession == startedSession else { return }
                 if sawHidden {
                     self.resetEpisodePacing()
-                } else if attempted && !manual {
+                } else if attempted && !manual && !missedQuickFlip {
                     self.pacing.flipped(at: self.uptime)
                 }
-                if attempted {
+                if missedQuickFlip {
+                    self.quickFlipMissed = true
+                } else if attempted {
                     self.lastFlipAttempt = Date()
                     // Only a confirmed absence clears the failure count.
                     self.consecutiveFlipFailures = removed ? 0 : self.consecutiveFlipFailures + 1
                     if removed { self.flipCooldownRounds = 0 }
                 }
                 if let observedVisibility { self.iconCurrentlyVisible = observedVisibility }
+                if missedQuickFlip { self.removeIconIfVisible(manual: false) }
                 // Recheck before escalating instead of waiting for the 15-second timer.
                 if attempted && !removed && !manual && inLaunchWindow && !self.restartPending &&
                     Self.automaticRestartsRemaining > 0 && self.uptime >= self.pacing.restartAfter {
@@ -927,6 +992,8 @@ final class ControlCenterMenuBarHider {
     private enum LogProof: String {
         case unregister = "FallbackUnregisterProvenOS"
         case preferenceChange = "FallbackPreferenceChangeProvenOS"
+        /// The icon's snapshot scenes, which MenuBarAgent registers when it draws the icon.
+        case snapshot = "FallbackSnapshotProvenOS"
 
         var isProven: Bool {
             UserDefaults.standard.string(forKey: rawValue) == ProcessInfo.processInfo.operatingSystemVersionString
@@ -1006,6 +1073,19 @@ final class ControlCenterMenuBarHider {
     /// The same live allowed -> disallowed flip as with Protection Override, but confirmed by
     /// MenuBarAgent's own log (it unregisters the icon's scenes) instead of by looking at the menu bar.
     private func removeIconViaLogFallback(manual: Bool) {
+        if !manual, interceptor.isArmed {
+            // No icon, or it's about to be caught. A flip would only count as a failure, or show it.
+            let trigger = blindFlipPending
+            blindFlipPending = nil
+            guard trigger == .logSignal else { return }
+            interceptor.iconRegistered()
+            Task { @MainActor [weak self, currentSession] in
+                try? await Task.sleep(for: .seconds(1))
+                guard let self, self.currentSession == currentSession else { return }
+                self.scheduleBlindFlip(.logSignal)
+            }
+            return
+        }
         guard !isFlipping, !restartPending,
               Self.shouldTryFallbackFlip(manual: manual, pending: blindFlipPending,
                                          episodeActive: Self.episodeActive,
@@ -1030,7 +1110,7 @@ final class ControlCenterMenuBarHider {
         flipSettling = true
         flipSawLogSignal = false
 
-        let domain = controlCenterDomainPath
+        let domain = Self.controlCenterDomainPath
         let target = targetBundleID
         let inLaunchWindow = Date() < launchWindowEnds
         let episodeActive = Self.episodeActive
@@ -1056,13 +1136,14 @@ final class ControlCenterMenuBarHider {
             self.flipSettling = false
             let sawLogSignal = trigger == .logSignal || self.flipSawLogSignal
 
-            self.workQueue.async { [weak self] in
+            self.workQueue.async { [weak self, interceptor] in
                 let cancelled: () -> Bool = { self?.currentSession != startedSession }
                 let hasActiveClient = ProtectionOverrideManager.hasRecentlyUsedHiddenClient()
                 let expectedUpFront = Self.fallbackExpectsIcon(
                     trigger: trigger, manual: manual, sawLogSignal: sawLogSignal, episodeActive: episodeActive,
                     hasActiveClient: hasActiveClient, atLogin: ProcessInfo.processInfo.systemUptime < 300)
                 var outcome = FallbackOutcome.noIcon
+                var caught = false
                 var disallowedAt = Date.distantPast
 
                 if cancelled() {
@@ -1070,6 +1151,11 @@ final class ControlCenterMenuBarHider {
                 } else if !expectedUpFront {
                     // Nothing is using a hidden Live Activity, so there's no icon to remove.
                     Self.log.debug("Fallback flip skipped: no icon expected")
+                } else if !manual, signals?.isStreamReady == true, LogProof.snapshot.isProven,
+                          Date().timeIntervalSince(interceptor.caughtAt) < 15, signals?.isIconDrawn == false {
+                    // The icon that asked for this flip was caught before it was drawn. A flip would draw it.
+                    caught = true
+                    outcome = .removed
                 } else if trigger == .expected, Date().timeIntervalSince(appliedAt) < 10,
                           signals?.unregistered(since: appliedAt) == true {
                     // Writing the preference already made MenuBarAgent drop the icon.
@@ -1077,6 +1163,7 @@ final class ControlCenterMenuBarHider {
                 } else if let flip = self?.flipWatchingLog(session: startedSession, domain: domain, target: target,
                                                            signals: signals) {
                     disallowedAt = flip.disallowedAt
+                    if flip.removed && flip.sawSnapshot { LogProof.snapshot.note() }
                     outcome = Self.fallbackOutcome(
                         removed: flip.removed, streamAttached: flip.streamAttached,
                         iconExpected: expectedUpFront || flip.sawSnapshot, unregisterProven: LogProof.unregister.isProven)
@@ -1086,10 +1173,10 @@ final class ControlCenterMenuBarHider {
 
                 switch outcome {
                 case .removed:
-                    LogProof.unregister.note()
+                    if !caught { LogProof.unregister.note() }
                     Self.noteIconVisible(inLaunchWindow: inLaunchWindow)
                     _ = Self.noteIconAbsent() // starts the hidden clock; it counts once the icon stays away
-                    Self.log.notice("Menu bar icon scenes unregistered after the live flip")
+                    Self.log.notice("\(caught ? "Caught icon was never drawn: no flip needed" : "Menu bar icon scenes unregistered after the live flip", privacy: .public)")
                 case .failed:
                     Self.noteIconVisible(inLaunchWindow: inLaunchWindow)
                     Self.log.notice("Fallback flip saw no menu bar icon scene unregister within 3 s")
@@ -1138,6 +1225,17 @@ final class ControlCenterMenuBarHider {
                 }
             }
         }
+    }
+
+    /// Whether AXVisualSupportAgent certainly has no menu bar icon, hidden or not.
+    private nonisolated static func isIconKnownAbsent() -> Bool {
+        guard let app = NSRunningApplication.runningApplications(
+            withBundleIdentifier: "com.apple.accessibility.AXVisualSupportAgent").first else { return true }
+        guard AXIsProcessTrusted() else { return false }
+        let element = AXUIElementCreateApplication(app.processIdentifier)
+        AXUIElementSetMessagingTimeout(element, 0.2)
+        var extras: CFTypeRef?
+        return AXUIElementCopyAttributeValue(element, "AXExtrasMenuBar" as CFString, &extras) == .noValue
     }
 
     private enum IconState {

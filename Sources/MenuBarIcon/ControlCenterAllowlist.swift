@@ -1,10 +1,13 @@
 import Foundation
+import os
 
 /// Reads and writes the two settings that decide whether the Protection Override menu bar icon
 /// appears: Control Center's allowlist (`trackedApplications`) and AXVisualSupportAgent's own
 /// menu visibility key. Saves the original values first, so `restore` can put them back.
 /// Stateless and safe to call from any queue; ControlCenterMenuBarHider calls it on its work queue.
 nonisolated enum ControlCenterAllowlist {
+    private static let log = Logger(subsystem: "com.stuible.Disbar", category: "menubar")
+
     enum ApplyResult {
         case alreadyApplied
         case applied
@@ -17,10 +20,13 @@ nonisolated enum ControlCenterAllowlist {
         case unsupported(String)
     }
 
+    /// `leavesAllowed`: Disbar allowed the icon on purpose (see `IconInterceptor`), so only the rest is
+    /// checked. Asked after reading the entry, because that can happen at any moment.
     static func applyIfNeeded(
         domainPath: String,
         targetBundleID: String,
-        statusItemKey: String
+        statusItemKey: String,
+        leavesAllowed: () -> Bool = { false }
     ) -> ApplyResult {
         let entries: [Any]
         do {
@@ -51,10 +57,12 @@ nonisolated enum ControlCenterAllowlist {
             didChange = true
         }
 
+        if leavesAllowed() { return didChange ? .applied : .alreadyApplied }
         if let index = entryIndex(entries, target: targetBundleID),
            let value = entries[index + 1] as? [String: Any], value["isAllowed"] as? Bool == false {
             return didChange ? .applied : .alreadyApplied
         }
+        log.notice("Disallowing the menu bar icon: its entry was missing or allowed")
         guard updateTrackedEntry(entries, domain: domainPath, target: targetBundleID, allowed: false) else {
             return .failed("Could not update trackedApplications.")
         }
@@ -115,10 +123,29 @@ nonisolated enum ControlCenterAllowlist {
         return updateTrackedEntry(entries, domain: domainPath, target: targetBundleID, allowed: allowed)
     }
 
+    /// The allowlist with the entry disallowed, ready for `write(_:domainPath:)`. Reading and changing it
+    /// up front leaves a single write for when every millisecond counts.
+    static func disallowedList(domainPath: String, targetBundleID: String) -> Data? {
+        guard let entries = try? readTrackedArray(domainPath: domainPath),
+              let updated = setAllowed(false, in: entries, target: targetBundleID) else { return nil }
+        saveTrackedEntry(entries, target: targetBundleID)
+        return try? PropertyListSerialization.data(fromPropertyList: updated, format: .binary, options: 0)
+    }
+
+    static func write(_ list: Data, domainPath: String) -> Bool {
+        writePreference(list, key: "trackedApplications", domain: domainPath, host: kCFPreferencesAnyHost)
+    }
+
     private static func updateTrackedEntry(_ entries: [Any], domain: String, target: String, allowed: Bool) -> Bool {
+        guard let updated = setAllowed(allowed, in: entries, target: target) else { return false }
+        saveTrackedEntry(entries, target: target)
+        return writeTrackedArray(updated, domain: domain)
+    }
+
+    private static func setAllowed(_ allowed: Bool, in entries: [Any], target: String) -> [Any]? {
         var updated = entries
         if let index = entryIndex(entries, target: target) {
-            guard var value = entries[index + 1] as? [String: Any] else { return false }
+            guard var value = entries[index + 1] as? [String: Any] else { return nil }
             value["isAllowed"] = allowed
             updated[index + 1] = value
         } else {
@@ -126,15 +153,14 @@ nonisolated enum ControlCenterAllowlist {
             let value: [String: Any] = ["isAllowed": allowed, "location": key, "menuItemLocations": [key]]
             updated.insert(contentsOf: [key, value], at: 0)
         }
-        saveTrackedEntry(entries, target: target)
-        return writeTrackedArray(updated, domain: domain)
+        return updated
     }
 
     private static func writeTrackedArray(_ entries: [Any], domain: String) -> Bool {
         guard let data = try? PropertyListSerialization.data(fromPropertyList: entries, format: .binary, options: 0) else {
             return false
         }
-        return writePreference(data, key: "trackedApplications", domain: domain, host: kCFPreferencesAnyHost)
+        return write(data, domainPath: domain)
     }
 
     /// Whether Disbar has changed either setting since the last restore.

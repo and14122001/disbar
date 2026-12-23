@@ -1,0 +1,182 @@
+import Foundation
+import os
+
+/// Hides the Protection Override icon before it's drawn.
+///
+/// MenuBarAgent ignores the allowlist when AXVisualSupportAgent adds its icon and only obeys a change
+/// from allowed to disallowed after that. It takes about a quarter of a second to draw a new icon, so
+/// Disbar leaves the entry allowed while there is no icon and disallows it as soon as the log shows that
+/// MenuBarAgent created one. A change just milliseconds earlier is ignored. One change can't be missed,
+/// unlike two in a row, and needs no Protection Override.
+///
+/// Every method can be called from any thread. Writes run in order on one queue.
+final class IconInterceptor: Sendable {
+    private struct State {
+        var isRunning = false
+        /// The entry is allowed and there's no icon.
+        var isArmed = false
+        /// Bumped to call off an arming that hasn't been written yet.
+        var arming = 0
+        /// Writes "disallowed" without reading first.
+        var quickDisallow: (@Sendable () -> Bool)?
+        var caughtAt: Date = .distantPast
+        /// Keeps App Nap from slowing down an app that has no window.
+        var activity: (any NSObjectProtocol)?
+    }
+
+    /// AXVisualSupportAgent logs that it removed its icon just before MenuBarAgent drops it. Allowing
+    /// the entry in between would bring the old icon back.
+    private let armDelay: TimeInterval
+    private static let log = Logger(subsystem: "com.stuible.Disbar", category: "menubar")
+    /// MenuBarAgent usually creates the item within 10 ms of registering the icon, and within half a
+    /// second on a very busy Mac.
+    private let createDelay: TimeInterval
+    private let write: @Sendable (_ allowed: Bool) -> Bool
+    private let prepareDisallow: @Sendable () -> (@Sendable () -> Bool)?
+    private let state = OSAllocatedUnfairLock(uncheckedState: State())
+    private let queue = DispatchQueue(label: "com.stuible.Disbar.IconInterceptor", qos: .userInteractive)
+
+    init(armDelay: TimeInterval = 0.4, createDelay: TimeInterval = 0.5,
+         prepareDisallow: @escaping @Sendable () -> (@Sendable () -> Bool)? = { nil },
+         write: @escaping @Sendable (_ allowed: Bool) -> Bool) {
+        self.prepareDisallow = prepareDisallow
+        self.armDelay = armDelay
+        self.createDelay = createDelay
+        self.write = write
+    }
+
+    /// True while the entry is allowed on purpose, so nothing should "repair" it.
+    var isArmed: Bool { state.withLock { $0.isArmed } }
+
+    /// When an icon was last disallowed as it registered.
+    var caughtAt: Date { state.withLock { $0.caughtAt } }
+
+    /// The icon can still look present for a moment after it was caught. Flipping then would show it.
+    func isSettling(at now: Date) -> Bool { now.timeIntervalSince(caughtAt) < 1.5 }
+
+    func start() {
+        state.withLockUnchecked { state in
+            state.isRunning = true
+            guard state.activity == nil else { return }
+            state.activity = ProcessInfo.processInfo.beginActivity(
+                options: .userInitiatedAllowingIdleSystemSleep, reason: "Hiding the menu bar icon as it appears")
+        }
+    }
+
+    private func endActivity() {
+        let activity = state.withLockUnchecked { state in
+            defer { state.activity = nil }
+            return state.activity
+        }
+        if let activity { ProcessInfo.processInfo.endActivity(activity) }
+    }
+
+    /// Stops and puts the entry back to disallowed. Returns once that's written.
+    func stop() {
+        state.withLock { $0.isRunning = false }
+        disarm()
+        queue.sync {}
+        endActivity()
+    }
+
+    /// Stops without writing, for when the original settings are about to be restored.
+    func abandon() {
+        state.withLock {
+            $0.isRunning = false
+            $0.isArmed = false
+            $0.arming += 1
+        }
+        queue.sync {}
+        endActivity()
+    }
+
+    /// The icon is gone: get ready for the next one.
+    func iconRemoved() {
+        arm(after: armDelay)
+    }
+
+    /// Gets ready for the next icon if `isAbsent` says there's none now. An icon that registers during
+    /// the check calls it off: allowing the entry then would leave that icon showing.
+    func arm(ifAbsent isAbsent: () -> Bool) {
+        let before = state.withLock { $0.arming }
+        guard isAbsent() else { return }
+        arm(after: 0, ifUnchangedSince: before)
+    }
+
+    private func arm(after delay: TimeInterval, ifUnchangedSince before: Int? = nil) {
+        let arming = state.withLock { state -> Int? in
+            guard state.isRunning, !state.isArmed, before == nil || before == state.arming else { return nil }
+            state.arming += 1
+            return state.arming
+        }
+        guard let arming else { return }
+        queue.asyncAfter(deadline: .now() + delay) { [self] in
+            // Armed before the write, so a check running right now doesn't undo it.
+            let isCurrent = state.withLock { state in
+                guard state.isRunning, state.arming == arming else { return false }
+                state.isArmed = true
+                return true
+            }
+            guard isCurrent else { return }
+            if write(true) {
+                prepare()
+                Self.log.notice("Ready to catch the next menu bar icon")
+            } else {
+                state.withLock { $0.isArmed = false }
+            }
+        }
+    }
+
+    /// The allowlist changed, so what's prepared may be out of date.
+    func allowlistChanged() {
+        queue.async { [self] in if isArmed { prepare() } }
+    }
+
+    /// Only on `queue`.
+    private func prepare() {
+        let quickDisallow = prepareDisallow()
+        state.withLockUnchecked { $0.quickDisallow = quickDisallow }
+    }
+
+    /// MenuBarAgent registered the icon and is about to create its item, which `iconCreated()` reports.
+    /// If a macOS update changes that log line, this hides the icon a moment later.
+    func iconRegistered() {
+        let arming = state.withLock { state in
+            state.arming += 1
+            return state.arming
+        }
+        queue.asyncAfter(deadline: .now() + createDelay) { [self] in
+            if state.withLock({ $0.arming == arming }) { disarmNow(caughtAt: Date()) }
+        }
+    }
+
+    /// MenuBarAgent created the icon's item, or it's already on screen.
+    func iconCreated() {
+        Self.log.debug("MenuBarAgent created the icon")
+        disarm(caughtAt: Date())
+    }
+
+    /// The entry goes back to disallowed because Disbar can no longer tell when an icon registers.
+    func disarm() {
+        disarm(caughtAt: nil)
+    }
+
+    private func disarm(caughtAt: Date?) {
+        state.withLock { $0.arming += 1 }
+        queue.async { [self] in disarmNow(caughtAt: caughtAt) }
+    }
+
+    /// Only on `queue`.
+    private func disarmNow(caughtAt: Date?) {
+        let (wasArmed, quickDisallow) = state.withLockUnchecked { state in
+            defer { state.quickDisallow = nil }
+            guard state.isArmed else { return (false, state.quickDisallow) }
+            state.isArmed = false
+            if let caughtAt { state.caughtAt = caughtAt }
+            return (true, state.quickDisallow)
+        }
+        guard wasArmed else { return }
+        let written = quickDisallow?() == true || write(false)
+        Self.log.notice("\(caughtAt == nil ? "Stopped waiting for" : "Caught", privacy: .public) a menu bar icon, written: \(written)")
+    }
+}
