@@ -15,31 +15,34 @@ SPECIFIER = re.compile(r"%(?:(\d+)\$)?(?:(lld|d|@)|#@(\w+)@)")
 
 def arguments(text, substitutions=None):
     """The arguments a string uses, as {position: type}."""
-    found, position = {}, 0
+    found, unnumbered = {}, 0
     for number, kind, name in SPECIFIER.findall(text.replace("%%", "")):
-        position = int(number) if number else position + 1
+        details = (substitutions or {}).get(name, {})
+        # Only placeholders without a number of their own are counted in order, as macOS does.
+        position = int(number) if number else details.get("argNum")
+        if position is None:
+            unnumbered += 1
+            position = unnumbered
         if name:
             # A substitution such as %#@apps@ stands for the argument it names.
-            details = (substitutions or {}).get(name, {})
-            found[details.get("argNum", position)] = details.get("formatSpecifier", "undefined")
-        else:
-            found[position] = "lld" if kind == "d" else kind
+            kind = details.get("formatSpecifier", "undefined")
+        found[position] = "lld" if kind == "d" else kind
     return found
 
 
-def units(node, plural=False):
-    """Every (text, state, is_plural_form) under a localization, not counting substitutions."""
+def units(node):
+    """Every (text, state) under a localization, not counting substitutions."""
     if "stringUnit" in node:
-        yield node["stringUnit"]["value"], node["stringUnit"]["state"], plural
-    for kind, forms in node.get("variations", {}).items():
+        yield node["stringUnit"]["value"], node["stringUnit"]["state"]
+    for forms in node.get("variations", {}).values():
         for form in forms.values():
-            yield from units(form, plural or kind == "plural")
+            yield from units(form)
 
 
 def states(localization):
     """The state of every piece of text in a localization, including its substitutions."""
     for node in (localization, *localization.get("substitutions", {}).values()):
-        for _, state, _ in units(node):
+        for _, state in units(node):
             yield state
 
 
@@ -58,15 +61,12 @@ def problems(key, localization):
     if any(map(without_other, (localization, *substitutions.values()))):
         yield "has plural forms without “other”"
 
-    for text, _, plural in main:
+    for text, _ in main:
         if not text.strip():
             yield "is empty"
             continue
-        used = arguments(text, substitutions)
-        missing = [kind for position, kind in expected.items() if position not in used]
-        wrong = any(expected.get(position) != kind for position, kind in used.items())
-        # A plural form may leave its number out ("one app"), but nothing else.
-        if wrong or (missing and not (plural and missing == ["lld"])):
+        # Plural forms need their number too: in Russian, “one” is also used for 21.
+        if arguments(text, substitutions) != expected:
             yield f"has different placeholders: {text!r}"
         if text.count("**") != key.count("**"):
             yield f"has different **bold** marks: {text!r}"
@@ -75,12 +75,12 @@ def problems(key, localization):
         forms = list(units(details))
         if not forms:
             yield f"has no text for %#@{name}@"
-        for text, _, _ in forms:
+        for text, _ in forms:
             if not text.strip():
                 yield f"has an empty form for %#@{name}@"
-            # %arg is the substitution's own number.
-            elif any(expected.get(position) != kind for position, kind in arguments(text.replace("%arg", "")).items()):
-                yield f"has different placeholders in %#@{name}@: {text!r}"
+            # %arg is the substitution's own number. Another placeholder in here can crash the app.
+            elif "%arg" not in text or SPECIFIER.search(text.replace("%%", "")):
+                yield f"needs %arg and no other placeholder in %#@{name}@: {text!r}"
 
 
 def report(path):
@@ -102,7 +102,9 @@ def report(path):
             localization = entry.get("localizations", {}).get(language)
             if localization is None or "new" in states(localization):
                 missing.append(key)
+            if localization is None:
                 continue
+            # Text in any state is compiled into the app, so all of it has to work.
             if "needs_review" in states(localization):
                 unreviewed.append(key)
             bad += [f"{key!r} {problem}" for problem in problems(key, localization)]

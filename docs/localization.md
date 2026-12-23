@@ -31,7 +31,8 @@ The report has its own tests: `python3 Tests/strings_report_test.py`. `scripts/r
 ## Adding or updating a language
 
 1. Open `Localizable.xcstrings` in Xcode and add the language, or add its entries to the JSON. Use Apple's language codes: `zh-Hans`, `zh-Hant`, `ru`.
-2. Mark each string `needs_review` until its contributor has confirmed it, then `translated`. Both are included in the app, so check the report before a release.
+2. Mark each string `needs_review` until its contributor has confirmed it, then `translated`. The app includes every translation in the catalog, whatever its state, even `new`, so check the report before a release.
+   Every plural form needs its number, even “one”: Russian uses that form for 21 as well.
 3. For names that come from macOS, such as **Bypass System Protections**, use the exact words macOS shows in that language.
 4. Run `./scripts/sync-strings.sh` and `./build.sh`. Then quit Disbar, so macOS doesn't bring the running copy forward instead, and look at every screen of the new build in the language:
 
