@@ -44,8 +44,8 @@ Both end with a report for each language: how many strings are confirmed, to rev
    python3 scripts/translation.py import fr ~/Downloads/french.csv
    ```
 
-   Nothing is saved if a translation is broken; the script lists the rows to fix. Strings that are no longer in the app are skipped and listed.
-2. New and changed strings are marked `needs_review`. Once the contributor has confirmed everything in their file, import it again with `--confirmed`, which marks those strings `translated`. The app includes every translation in the catalog, whatever its state, even `new`.
+   Nothing is saved if a translation is broken; the script lists the rows to fix. It also lists text it replaced, strings that are no longer in the app, and notes the contributor left in other columns.
+2. New and changed strings are marked `needs_review`. Once the contributor has confirmed everything in their file, import it again with `--confirmed`, which marks those strings `translated`. That import replaces what's in the catalog, so make any corrections in the file, and have the contributor confirm that version. The app includes every translation in the catalog, whatever its state, even `new`.
 3. Compare names that come from macOS, such as **Bypass System Protections**, with the words macOS shows in that language.
 4. Run `./scripts/sync-strings.sh` and `./build.sh`. Then quit Disbar, so macOS doesn't bring the running copy forward instead, and look at every screen of the new build in the language:
 

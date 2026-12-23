@@ -54,6 +54,10 @@ class Problems(unittest.TestCase):
         self.broken(KEY, plural(one="ещё %2$lld", other="%1$@ и ещё %2$lld"), "placeholders")
         self.broken(KEY, plural(one="%1$@ и ещё %2$lld"), "without “other”")
 
+    def test_plural_forms_need_one_number(self):
+        for key in ("Back", "Last used %@", "macOS %lld.%lld"):
+            self.broken(key, plural(one=key, other=key), "exactly one number")
+
     def test_substitutions(self):
         self.ok(KEY, substituted(one="%arg приложение", few="%arg приложения", other="%arg приложений"))
         self.ok(KEY, substituted(text="%#@more@ + %@", other="%arg"))

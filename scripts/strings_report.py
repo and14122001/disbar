@@ -57,6 +57,11 @@ def without_other(node):
                for kind, forms in node.get("variations", {}).items())
 
 
+def has_plural_forms(node):
+    return any(kind == "plural" or any(map(has_plural_forms, forms.values()))
+               for kind, forms in node.get("variations", {}).items())
+
+
 def problems(key, localization):
     expected = arguments(key)
     substitutions = localization.get("substitutions", {})
@@ -65,6 +70,9 @@ def problems(key, localization):
         yield "has no text"
     if any(map(without_other, (localization, *substitutions.values()))):
         yield "has plural forms without “other”"
+    # xcstringstool refuses the first of these, and can't tell which number to use in the second.
+    if has_plural_forms(localization) and list(expected.values()).count({"lld"}) != 1:
+        yield "has plural forms, but the English doesn't have exactly one number"
 
     for text, _ in main:
         if not text.strip():

@@ -8,6 +8,7 @@
 
 Exports go to standard output. An import changes nothing if any of its translations is broken. Changed
 strings are marked “needs review”, or “translated” with --confirmed. Blank ones are left as they are.
+The file replaces what the catalog has, so make corrections in the file, not in the catalog.
 
 Tests: python3 Tests/translation_test.py
 """
@@ -92,7 +93,8 @@ def export(catalog, language=None):
 
 
 def read_sheet(text):
-    """{key: {form: text}} and {key: its first row number} from a filled-in spreadsheet."""
+    """What a filled-in spreadsheet has: {key: {form: text}}, {key: its first row number}, and a list of
+    (row number, key, column, text) for everything outside the columns that are imported."""
     header = text.split("\n", 1)[0]
     # Some spreadsheet apps save with semicolons or tabs, depending on the region.
     delimiter = max(",;\t", key=header.count)
@@ -104,13 +106,14 @@ def read_sheet(text):
     if not {"English", "Translation"} <= set(columns):
         raise Problem("The first row has to name the columns “English” and “Translation”.")
 
-    found, first_rows, wrong = {}, {}, []
+    found, first_rows, others, wrong = {}, {}, [], []
     for number, row in enumerate(rows[1:], start=2):
         if not any(cell.strip() for cell in row):
             continue
-        if len(row) < len(columns):
-            row += [""] * (len(columns) - len(row))
-        cells = dict(zip(columns, row))
+        if any(cell.strip() for cell in row[len(columns):]):
+            wrong.append(f"row {number}: has more cells than the first row; text with a comma needs quotes around it")
+            continue
+        cells = dict(zip(columns, row + [""] * (len(columns) - len(row))))
         key, form, value = cells["English"], cells.get("Form", "").strip().lower(), cells["Translation"].strip()
         if form and form not in FORMS:
             wrong.append(f"row {number}: {form!r} isn't a plural form ({', '.join(FORMS)})")
@@ -120,13 +123,15 @@ def read_sheet(text):
         if (form or "other") in texts:
             wrong.append(f"row {number}: {key!r} is in the file twice")
         texts[form or "other"] = value
+        others += [(number, key, name, cell.strip()) for name, cell in cells.items()
+                   if name not in ("English", "Form", "Translation") and cell.strip()]
     if wrong:
         raise Problem("\n".join(wrong))
-    return found, first_rows
+    return found, first_rows, others
 
 
 def read_catalog(text, language):
-    """The same from another catalog, using its one translated language if it doesn't have `language`."""
+    """{key: {form: text}} from another catalog. For zh-Hant, it also takes a more exact code, such as zh-Hant-TW."""
     try:
         submitted = json.loads(text)
         source, strings = submitted["sourceLanguage"], submitted["strings"]
@@ -134,9 +139,10 @@ def read_catalog(text, language):
         raise Problem(f"The file isn't a valid String Catalog: {error!r}")
     languages = {l for entry in strings.values() for l in entry.get("localizations", {})} - {source}
     if language not in languages:
-        if len(languages) != 1:
+        close = [l for l in languages if l.startswith(f"{language}-")]
+        if len(close) != 1:
             raise Problem(f"The file doesn't have {language}. It has: {', '.join(sorted(languages)) or 'no translations'}.")
-        language, = languages
+        language, = close
         print(f"Using the file's {language} translations.")
     found, wrong = {}, []
     for key, entry in strings.items():
@@ -147,7 +153,7 @@ def read_catalog(text, language):
                 wrong.append(f"{key!r} {problem}")
     if wrong:
         raise Problem("\n".join(wrong))
-    return found, {}
+    return found
 
 
 def unit(text, state):
@@ -180,36 +186,48 @@ def confirm(node):
     return changed
 
 
-def import_language(catalog, language, found, rows, confirmed=False):
-    """Adds {key: {form: text}} to the catalog. Returns the changed, confirmed and unknown keys."""
-    entries = translatable(catalog)
-    changed, newly_confirmed, unknown, wrong = [], [], [], []
+class Result:
+    def __init__(self):
+        self.changed = {}      # {key: (old forms, new forms)}
+        self.confirmed = []    # keys whose text is the same, but is now confirmed
+        self.unconfirmed = {}  # {key: the plural forms that weren't in the file, so nobody confirmed them}
+        self.unknown = []      # keys that aren't in the app
+
+
+def import_language(catalog, language, found, rows=None, confirmed=False):
+    """Adds {key: {form: text}} to the catalog."""
+    entries, rows = translatable(catalog), rows or {}
+    result, wrong = Result(), []
     for key, texts in found.items():
         texts = {form: text for form, text in texts.items() if text.strip()}
         if not texts:
             continue
         if key not in entries:
-            unknown.append(key)
+            result.unknown.append(key)
             continue
         entry = entries[key]
         where = f"row {rows[key]}: " if key in rows else ""
+        old = entry.get("localizations", {}).get(language)
         try:
+            before = forms(old) if old else {}
             localization = merged(entry, language, texts, confirmed)
         except Problem as problem:
             wrong.append(f"{where}{key!r} {problem}")
             continue
+        left_out = [name for name in before if name not in texts]
+        if confirmed and left_out:
+            result.unconfirmed[key] = left_out
         if localization is None:
-            old = entry["localizations"][language]
-            if confirmed and texts == forms(old) and confirm(old):
-                newly_confirmed.append(key)
+            if confirmed and not left_out and confirm(old):
+                result.confirmed.append(key)
             continue
         wrong += [f"{where}{key!r} {problem}" for problem in problems(key, localization)]
         localizations = {**entry.get("localizations", {}), language: localization}
         entry["localizations"] = dict(sorted(localizations.items()))
-        changed.append(key)
+        result.changed[key] = before, {**before, **texts}
     if wrong:
         raise Problem("\n".join(wrong))
-    return changed, newly_confirmed, unknown
+    return result
 
 
 def dump(catalog):
@@ -245,15 +263,31 @@ def main(arguments):
         raise Problem("The file isn't UTF-8. Save it again as “CSV UTF-8”.")
     except OSError as error:
         raise Problem(f"Can't read the file: {error}")
-    found, rows = read_catalog(text, language) if file.suffix == ".xcstrings" else read_sheet(text)
-    changed, newly_confirmed, unknown = import_language(catalog, language, found, rows, confirmed)
+    if file.suffix == ".xcstrings":
+        found, rows, others = read_catalog(text, language), {}, []
+    else:
+        found, rows, others = read_sheet(text)
+    if not any(value.strip() for texts in found.values() for value in texts.values()):
+        raise Problem("There are no translations in the file. They belong in the “Translation” column.")
+    result = import_language(catalog, language, found, rows, confirmed)
 
-    if language not in known and changed:
+    if language not in known and result.changed:
         print(f"{language} is new.")
-    for key in unknown:
+    for key, (before, after) in result.changed.items():
+        for form in after:
+            if form in before and before[form] != after[form]:
+                print(f"  replaced: {before[form]!r}\n      with: {after[form]!r}")
+    for number, key, column, cell in others:
+        # A contributor may have left a question here, or a comma without quotes moved text along.
+        if key in catalog["strings"] and cell != catalog["strings"][key].get("comment", "").strip():
+            print(f"  row {number}, not imported from {column or 'a column without a name'}: {cell!r}")
+    for key in result.unknown:
         print(f"  skipped, not in the app: {key!r}")
-    print(f"{len(changed)} strings changed, {len(newly_confirmed)} others confirmed, {len(unknown)} skipped.")
-    if changed or newly_confirmed:
+    for key, left_out in result.unconfirmed.items():
+        print(f"  not confirmed, because the file doesn't have {', '.join(left_out)}: {key!r}")
+    print(f"{len(result.changed)} strings changed, {len(result.confirmed)} others confirmed, "
+          f"{len(result.unknown)} skipped.")
+    if result.changed or result.confirmed:
         CATALOG.write_text(dump(catalog), encoding="utf-8")
         print("Now run: python3 scripts/strings_report.py Localizable.xcstrings")
 

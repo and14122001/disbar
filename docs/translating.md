@@ -13,7 +13,7 @@ Thanks for helping! You can add a new language, finish one, or fix a sentence th
 ## Send a translation
 
 1. **Check that nobody else is on it.** Look through the [open issues and pull requests](https://github.com/stuible/disbar/issues?q=is%3Aopen%20label%3Alocalization) for your language. If there's one already, offer to help there.
-2. **Get the spreadsheet.** Open [`translation-template.csv`](translation-template.csv) and click **Download raw file** (the arrow above the table).
+2. **Get the spreadsheet.** Open [`translation-template.csv`](translation-template.csv) and click **Download raw file** (the arrow above the table). If your spreadsheet app then shows everything in one column, import the file instead of opening it, and choose a comma as the separator.
 3. **Fill in the Translation column.** Leave the other columns as they are: Disbar uses the English text to find where each translation goes. You don't have to finish. Blank rows show in English.
 4. **Read it all through once more.** You can start from a machine translation, but then read and correct every sentence yourself.
 5. **Save it as CSV.** In Excel, choose **CSV UTF-8**. In Numbers, choose **File › Export To › CSV**.

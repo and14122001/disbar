@@ -42,11 +42,14 @@ class Translation(unittest.TestCase):
         self.catalog = example()
 
     def add(self, language, text, confirmed=False):
-        found, rows = read_sheet(text)
+        found, rows, _ = read_sheet(text)
         return import_language(self.catalog, language, found, rows, confirmed)
 
     def value(self, key, language):
         return self.catalog["strings"][key]["localizations"][language]
+
+    def unchanged(self, result):
+        self.assertEqual((result.changed, result.confirmed, result.unconfirmed, result.unknown), ({}, [], {}, []))
 
     def fails(self, expected, call, *arguments):
         with self.assertRaises(Problem) as caught:
@@ -59,7 +62,7 @@ class Translation(unittest.TestCase):
             ("Off", ""), ("Drag it.\n\n“Now”, %@", ""),
             (COUNT, "one"), (COUNT, "few"), (COUNT, "many"), (COUNT, "other")])
         self.assertEqual({row[2] for row in rows}, {""})
-        self.assertEqual(self.add("fr", export(self.catalog)), ([], [], []))
+        self.unchanged(self.add("fr", export(self.catalog)))
         self.assertEqual(self.catalog, example())
 
     def test_plural_forms_are_written_out(self):
@@ -72,7 +75,7 @@ class Translation(unittest.TestCase):
         for catalog, languages in ((self.catalog, ["ru", "zh-Hans"]), (real, ["ru", "zh-Hans"])):
             before = copy.deepcopy(catalog)
             for language in languages:
-                self.assertEqual(import_language(catalog, language, *read_sheet(export(catalog, language))), ([], [], []))
+                self.unchanged(import_language(catalog, language, read_sheet(export(catalog, language))[0]))
             self.assertEqual(catalog, before)
 
     def test_the_catalog_is_written_as_apple_writes_it(self):
@@ -80,14 +83,15 @@ class Translation(unittest.TestCase):
         self.assertEqual(dump(json.loads(text)), text)
 
     def test_a_new_language(self):
-        self.assertEqual(self.add("fr", sheet(("Off", "", " Non "), ("Drag it.\n\n“Now”, %@", "", "")))[0], ["Off"])
+        self.assertEqual(self.add("fr", sheet(("Off", "", " Non "), ("Drag it.\n\n“Now”, %@", "", ""))).changed,
+                         {"Off": ({}, {"other": "Non"})})
         self.assertEqual(self.value("Off", "fr"), unit("Non", "needs_review"))
         self.assertEqual(list(self.catalog["strings"]["Off"]["localizations"]), ["fr", "ru", "zh-Hans"])
         self.assertNotIn("localizations", self.catalog["strings"]["Drag it.\n\n“Now”, %@"])
         self.assertEqual(self.value("Off", "ru"), unit("Выкл."))
 
     def test_confirmed(self):
-        self.assertEqual(self.add("zh-Hans", sheet(("Off", "", "关闭")), confirmed=True), ([], ["Off"], []))
+        self.assertEqual(self.add("zh-Hans", sheet(("Off", "", "关闭")), confirmed=True).confirmed, ["Off"])
         self.assertEqual(self.value("Off", "zh-Hans"), unit("关闭"))
         self.add("fr", sheet(("Off", "", "Non")), confirmed=True)
         self.assertEqual(self.value("Off", "fr"), unit("Non"))
@@ -101,7 +105,8 @@ class Translation(unittest.TestCase):
         self.fails("without “other”", self.add, "de", sheet((COUNT, "one", "%@ + %lld")))
 
     def test_changing_one_plural_form_keeps_the_others_unconfirmed(self):
-        self.add("ru", sheet((COUNT, "few", "%1$@ + %2$lld")), confirmed=True)
+        result = self.add("ru", sheet((COUNT, "few", "%1$@ + %2$lld")), confirmed=True)
+        self.assertEqual(result.unconfirmed, {COUNT: ["one", "other"]})
         forms = self.value(COUNT, "ru")["variations"]["plural"]
         self.assertEqual({name: form["stringUnit"]["value"] for name, form in forms.items()}, {
             "one": "«%1$@» и ещё %2$lld приложение.", "few": "%1$@ + %2$lld",
@@ -113,14 +118,19 @@ class Translation(unittest.TestCase):
 
     def test_unknown_strings_are_skipped(self):
         rows = sheet(("Old", "", "Vieux"), ("Disbar", "", "Disbar"), ("Offf", "", "Non"), ("Gone", "", ""))
-        self.assertEqual(self.add("fr", rows), ([], [], ["Old", "Disbar", "Offf"]))
+        self.assertEqual(self.add("fr", rows).unknown, ["Old", "Disbar", "Offf"])
 
     def test_other_delimiters_and_columns(self):
         for delimiter in ",;\t":
-            found, _ = read_sheet(sheet(("a, b; c", "x"), columns=("Translation", "English"), delimiter=delimiter))
+            found, _, _ = read_sheet(sheet(("a, b; c", "x"), columns=("Translation", "English"), delimiter=delimiter))
             self.assertEqual(found, {"x": {"other": "a, b; c"}})
 
+    def test_text_outside_the_imported_columns_is_returned(self):
+        _, _, others = read_sheet("English,Translation,Notes,\nOff,Non, merci,\nBack,Retour,,Hm?\n")
+        self.assertEqual(others, [(2, "Off", "Notes", "merci"), (3, "Back", "", "Hm?")])
+
     def test_bad_sheets(self):
+        self.fails("row 2: has more cells", read_sheet, "English,Translation\nOff,Non, merci\n")
         self.fails("twice", read_sheet, sheet(("Off", "", "a"), ("Off", "", "b")))
         self.fails("plural form", read_sheet, sheet(("Off", "several", "a")))
         self.fails("first row", read_sheet, "Off,Non\n")
@@ -130,8 +140,10 @@ class Translation(unittest.TestCase):
     def test_another_catalog(self):
         text = json.dumps({"sourceLanguage": "en", "strings": {
             "Off": {"localizations": {"en": unit("Off"), "zh-Hant-TW": unit("關閉")}}, "Gone": {}}})
-        self.assertEqual(import_language(self.catalog, "zh-Hant", *read_catalog(text, "zh-Hant"))[0], ["Off"])
+        self.assertEqual(list(import_language(self.catalog, "zh-Hant", read_catalog(text, "zh-Hant")).changed), ["Off"])
         self.assertEqual(self.value("Off", "zh-Hant"), unit("關閉", "needs_review"))
+        self.fails("It has: zh-Hant-TW", read_catalog, text, "ru")
+        self.fails("It has: zh-Hant-TW", read_catalog, text, "zh-Hans")
         self.fails("It has: ru, zh-Hans", read_catalog, json.dumps(example()), "fr")
         self.fails("valid String Catalog", read_catalog, "[]", "fr")
 
