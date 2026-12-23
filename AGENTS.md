@@ -2,7 +2,7 @@
 
 Disbar is a small macOS 27.3+ (Apple Silicon) app that hides the **System & App Protection Override** Live Activity and its fallback menu bar icon without disabling SIP. It has no Dock or menu bar icon of its own: it runs invisibly and shows one window (onboarding, then settings) when it is opened.
 
-This file and `CLAUDE.md` (a symlink to it) are tracked. `Design/` is gitignored and local. Release steps live in `docs/releasing.md`, design reference and the FigCraft workflow in `Design/README.md`.
+This file and `CLAUDE.md` (a symlink to it) are tracked. If `AGENTS.local.md` exists in the main checkout (the first path in `git worktree list`), read it too: it has notes for the maintainer's Mac and is never committed. `Design/` is gitignored and local. Release steps live in `docs/releasing.md`, design reference and the FigCraft workflow in `Design/README.md`.
 
 ## Codebase
 

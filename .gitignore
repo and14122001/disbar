@@ -6,3 +6,6 @@ dist/
 
 # Local design workspace (FigCraft mockups); not shared yet
 Design/
+
+# Notes for one machine; AGENTS.md says when to read them
+AGENTS.local.md
