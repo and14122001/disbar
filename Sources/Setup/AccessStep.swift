@@ -82,7 +82,7 @@ struct AccessStep: View {
             }
             .formStyle(.grouped)
             .scrollDisabled(true)
-            .fitToContent()
+            .fixedSize(horizontal: false, vertical: true)
             SetupFooter(step: permissionsOnly ? nil : .access,
                         waiting: model.hasAnyAccess ? nil : "Waiting for access…",
                         primary: permissionsOnly ? "Done" : "Continue",

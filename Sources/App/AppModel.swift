@@ -95,7 +95,7 @@ final class AppModel {
     func apply(_ newIndicator: Indicator, _ newAudience: IndicatorAudience) {
         if newIndicator != .none {
             IndicatorAudience.saved = newAudience
-            update(\.savedAudience, to: newAudience)
+            savedAudience = newAudience
         }
         let untrusted = newIndicator != .none && newAudience == .untrustedApps
         if untrusted {
@@ -109,7 +109,7 @@ final class AppModel {
             if newIndicator == .menuBarIcon {
                 TrustStore.seen = TrustStore.seen.union(clients.map(\.id))
             }
-            update(\.trustedIDs, to: TrustStore.trusted)
+            trustedIDs = TrustStore.trusted
         }
 
         let iconForUntrusted = newIndicator == .menuBarIcon && newAudience == .untrustedApps
@@ -126,7 +126,7 @@ final class AppModel {
         // Write in the order that never passes through a state neither choice wants: showing the icon
         // goes first, so leaving Untrusted Apps for All Apps doesn't hide the icon and then restore it.
         if showsIcon && !showsMenuBarIcon { setShowsMenuBarIcon(true) }
-        update(\.iconForUntrustedApps, to: iconForUntrusted)
+        iconForUntrustedApps = iconForUntrusted
         MenuBarHidingManager.shared.showsIconForUntrustedApps = iconForUntrusted
         if mode != newMode {
             setMode(newMode)
@@ -142,8 +142,8 @@ final class AppModel {
     private func confirmChange() {
         changeGeneration += 1
         let generation = changeGeneration
-        update(\.isApplyingChange, to: true, animated: true)
-        update(\.iconCheck, to: .matches, animated: true)
+        animate(\.isApplyingChange, to: true)
+        animate(\.iconCheck, to: .matches)
         Task { [weak self] in
             await withCheckedContinuation { continuation in
                 ProtectionOverrideManager.afterPendingWrites { continuation.resume() }
@@ -156,7 +156,7 @@ final class AppModel {
             }
             guard let self, self.changeGeneration == generation else { return }
             self.refresh()
-            self.update(\.isApplyingChange, to: false, animated: true)
+            self.animate(\.isApplyingChange, to: false)
             for _ in 0..<16 {
                 await self.checkIconOnScreen()
                 try? await Task.sleep(for: .milliseconds(500))
@@ -175,7 +175,7 @@ final class AppModel {
             guard let self, let hidden, TrustStore.trusted == before else { return }
             let me = Bundle.main.bundleIdentifier
             TrustStore.trusted = Set(hidden.filter { $0 != me && !removed.contains($0) })
-            self.update(\.trustedIDs, to: TrustStore.trusted)
+            self.trustedIDs = TrustStore.trusted
             self.refreshUntrustedInControl()
         }
     }
@@ -200,7 +200,7 @@ final class AppModel {
 
     func setTrusted(_ trusted: Bool, for client: DetectedClient) {
         TrustStore.setTrusted(trusted, client.id)
-        update(\.trustedIDs, to: TrustStore.trusted)
+        trustedIDs = TrustStore.trusted
         if mode == .selectedApps {
             setHidden(trusted, for: client)
         } else {
@@ -223,7 +223,7 @@ final class AppModel {
             let tapOwners = Set(ProtectionOverrideManager.activeModifyingTapBundleIDs())
             result = listedClients.filter { !isTrusted($0) && TrustStore.isInControl($0, now: now, tapOwners: tapOwners) }
         }
-        update(\.untrustedInControl, to: result, animated: true)
+        animate(\.untrustedInControl, to: result)
     }
 
     // MARK: - Derived state
@@ -284,36 +284,23 @@ final class AppModel {
         for client in newClients { listOrder[client.id] = listOrder.count }
     }
 
-    /// Called when the window closes, so the next time it opens the list is sorted by recent use again.
-    func resetListOrder() {
-        listOrder = [:]
-        extendListOrder()
-    }
-
     var hiddenCount: Int { listedClients.filter(\.isLiveActivityHidden).count }
 
     // MARK: - Actions
-
-    func completeOnboarding() {
-        MenuBarHidingManager.shared.hasCompletedOnboarding = true
-        AccessRelauncher.consumeResume()
-        AccessRelauncher.disarm()
-        MenuBarHidingManager.shared.startIfActive()
-    }
 
     func retryMenuBarAction() {
         MenuBarHidingManager.shared.retryIconChange()
     }
 
     func setMode(_ newMode: LiveActivityMode) {
-        update(\.mode, to: newMode)
+        mode = newMode
         ProtectionOverrideManager.setModeInBackground(newMode) { [weak self] clients in
             guard let self else { return }
             self.applyClients(clients)
             let updatedMode = ProtectionOverrideManager.mode
-            self.update(\.mode, to: updatedMode)
+            self.mode = updatedMode
             let removed = ProtectionOverrideManager.removedClients
-            self.update(\.removedClients, to: removed)
+            self.removedClients = removed
             if newMode.hides {
                 MenuBarHidingManager.shared.startExpectingIcon()
             } else {
@@ -321,11 +308,11 @@ final class AppModel {
             }
         }
         let removed = ProtectionOverrideManager.removedClients
-        update(\.removedClients, to: removed)
+        removedClients = removed
     }
 
     func setShowsMenuBarIcon(_ shows: Bool) {
-        update(\.showsMenuBarIcon, to: shows)
+        showsMenuBarIcon = shows
         MenuBarHidingManager.shared.hidesMenuBarIcon = !shows
     }
 
@@ -334,8 +321,8 @@ final class AppModel {
         let status = LoginItemManager.status
         let isEnabled = status == .enabled
         let needsApproval = status == .requiresApproval
-        update(\.openAtLogin, to: isEnabled)
-        update(\.loginNeedsApproval, to: needsApproval)
+        openAtLogin = isEnabled
+        loginNeedsApproval = needsApproval
     }
 
     func setHidden(_ hidden: Bool, for client: DetectedClient) {
@@ -367,13 +354,13 @@ final class AppModel {
         guard panel.runModal() == .OK, let url = panel.url,
               let bundleID = Bundle(url: url)?.bundleIdentifier else { return }
         TrustStore.setTrusted(true, bundleID)
-        update(\.trustedIDs, to: TrustStore.trusted)
+        trustedIDs = TrustStore.trusted
         MenuBarHidingManager.shared.evaluateUntrusted()
         ProtectionOverrideManager.addInBackground(clientID: bundleID) { [weak self] fetched in
             guard let self else { return }
             self.applyClients(fetched)
             let removed = ProtectionOverrideManager.removedClients
-            self.update(\.removedClients, to: removed)
+            self.removedClients = removed
         }
     }
 
@@ -383,7 +370,7 @@ final class AppModel {
             guard let self else { return }
             self.applyClients(fetched)
             let removed = ProtectionOverrideManager.removedClients
-            self.update(\.removedClients, to: removed)
+            self.removedClients = removed
         }
     }
 
@@ -399,13 +386,13 @@ final class AppModel {
                 return copy
             }
         }
-        update(\.clients, to: merged)
+        clients = merged
         clientsLoaded = true
         if mode == .selectedApps && !trustPushPending {
             // Live Activity for untrusted apps: trust is the hidden flag; mirror it for switching.
             let trusted = Set(listedClients.filter(\.isLiveActivityHidden).map(\.id))
             if TrustStore.trusted != trusted { TrustStore.trusted = trusted }
-            update(\.trustedIDs, to: trusted)
+            trustedIDs = trusted
         }
         refreshUntrustedInControl()
     }
@@ -431,26 +418,26 @@ final class AppModel {
             guard let self else { return }
             self.applyClients(clients)
             let removed = ProtectionOverrideManager.removedClients
-            self.update(\.removedClients, to: removed)
+            self.removedClients = removed
         }
         let currentMode = ProtectionOverrideManager.mode
-        update(\.mode, to: currentMode)
+        mode = currentMode
         let showsIcon = !MenuBarHidingManager.shared.hidesMenuBarIcon
-        update(\.showsMenuBarIcon, to: showsIcon)
-        update(\.iconForUntrustedApps, to: MenuBarHidingManager.shared.showsIconForUntrustedApps)
-        if mode != .selectedApps { update(\.trustedIDs, to: TrustStore.trusted) }
+        showsMenuBarIcon = showsIcon
+        iconForUntrustedApps = MenuBarHidingManager.shared.showsIconForUntrustedApps
+        if mode != .selectedApps { trustedIDs = TrustStore.trusted }
         refreshUntrustedInControl()
         let loginStatus = LoginItemManager.status
         let isEnabled = loginStatus == .enabled
-        update(\.openAtLogin, to: isEnabled)
+        openAtLogin = isEnabled
         let needsApproval = loginStatus == .requiresApproval
-        update(\.loginNeedsApproval, to: needsApproval)
+        loginNeedsApproval = needsApproval
         let allowed = AXIsProcessTrusted()
-        update(\.protectionOverrideAllowed, to: allowed)
+        protectionOverrideAllowed = allowed
         let error = MenuBarHidingManager.shared.statusError
-        update(\.menuBarError, to: error, animated: true)
+        animate(\.menuBarError, to: error)
         let unsupported = ControlCenterMenuBarHider.shared.isUnsupported
-        update(\.isUnsupported, to: unsupported)
+        isUnsupported = unsupported
         Task { await refreshAccess() }
     }
 
@@ -461,13 +448,10 @@ final class AppModel {
             (FileAccess.controlCenterReadable(), FileAccess.preferencesWritable(maxAge: maxAge))
         }.value
         let gained = (controlCenter && !controlCenterAccess) || (preferences && !preferencesAccess)
-        update(\.controlCenterAccess, to: controlCenter)
-        update(\.preferencesAccess, to: preferences)
+        controlCenterAccess = controlCenter
+        preferencesAccess = preferences
         // Access was just granted: apply right away, no Quit & Reopen needed.
         if gained { MenuBarHidingManager.shared.startIfActive() }
-        if gained && controlCenter && preferences {
-            NotificationCenter.default.post(name: .disbarAccessGranted, object: nil)
-        }
     }
 
     /// Looks at the menu bar (needs Protection Override permission), so the window never says the
@@ -475,12 +459,12 @@ final class AppModel {
     private func checkIconOnScreen() async {
         let manager = MenuBarHidingManager.shared
         guard manager.isActive, manager.effectiveHidesIcon else {
-            update(\.iconCheck, to: .matches, animated: true)
+            animate(\.iconCheck, to: .matches)
             return
         }
         guard protectionOverrideAllowed else {
             let hider = ControlCenterMenuBarHider.shared
-            update(\.iconCheck, to: hider.hasGivenUpOnIcon ? .failed : (hider.isFallbackHiding ? .hiding : .matches), animated: true)
+            animate(\.iconCheck, to: hider.hasGivenUpOnIcon ? .failed : (hider.isFallbackHiding ? .hiding : .matches))
             return
         }
         let visible = await Task.detached(priority: .utility) {
@@ -488,10 +472,10 @@ final class AppModel {
         }.value
         // The setting may have changed while checking.
         guard visible == true, manager.effectiveHidesIcon else {
-            update(\.iconCheck, to: .matches, animated: true)
+            animate(\.iconCheck, to: .matches)
             return
         }
-        update(\.iconCheck, to: ControlCenterMenuBarHider.shared.hasGivenUpOnIcon ? .failed : .hiding, animated: true)
+        animate(\.iconCheck, to: ControlCenterMenuBarHider.shared.hasGivenUpOnIcon ? .failed : .hiding)
     }
 
     /// Polls while the window is open, so granting access shows up right away.
@@ -502,29 +486,21 @@ final class AppModel {
             tick += 1
             let allowed = AXIsProcessTrusted()
             let gained = allowed && !protectionOverrideAllowed
-            update(\.protectionOverrideAllowed, to: allowed)
+            protectionOverrideAllowed = allowed
             // Switch from the log-based fallback to checking the menu bar right away.
             if gained { MenuBarHidingManager.shared.startIfActive() }
             let error = MenuBarHidingManager.shared.statusError
-            update(\.menuBarError, to: error, animated: true)
+            animate(\.menuBarError, to: error)
             let unsupported = ControlCenterMenuBarHider.shared.isUnsupported
-            update(\.isUnsupported, to: unsupported)
+            isUnsupported = unsupported
             if tick.isMultiple(of: 3) { refresh() }
             if tick.isMultiple(of: 2) { await checkIconOnScreen() }
         }
     }
 
-    /// `@Observable` notifies on every write, even an unchanged one, so skip those to avoid
-    /// redrawing the window on each poll.
-    /// Sets a value only if it changed. `animated` is for values the status header shows, so the
-    /// Form animates the header's row when its message or action changes.
-    private func update<Value: Equatable>(_ keyPath: ReferenceWritableKeyPath<AppModel, Value>, to value: Value,
-                                          animated: Bool = false) {
+    /// Sets a value the status header shows, animating the header's row in the Form if it changed.
+    private func animate<Value: Equatable>(_ keyPath: ReferenceWritableKeyPath<AppModel, Value>, to value: Value) {
         guard self[keyPath: keyPath] != value else { return }
-        if animated {
-            withAnimation { self[keyPath: keyPath] = value }
-        } else {
-            self[keyPath: keyPath] = value
-        }
+        withAnimation { self[keyPath: keyPath] = value }
     }
 }

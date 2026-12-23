@@ -42,6 +42,9 @@ enum FileAccess {
         return writable
     }
 
+    /// Whether Disbar can use at least one of the two locations.
+    static func hasAny() -> Bool { controlCenterReadable() || preferencesWritable() }
+
     nonisolated static func forgetCachedAnswer() {
         cache.withLock { $0 = nil }
     }

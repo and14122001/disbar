@@ -18,7 +18,9 @@ struct MainView: View {
                 }
             }
             .formStyle(.grouped)
-            .fitToContent(maxHeight: 670)
+            // As tall as its content, up to 670 pt. Past that it scrolls.
+            .frame(maxHeight: 670)
+            .fixedSize(horizontal: false, vertical: true)
             MainFooter(model: model)
         }
         .frame(width: 500)

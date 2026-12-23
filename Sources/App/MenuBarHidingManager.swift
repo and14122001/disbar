@@ -222,6 +222,15 @@ final class MenuBarHidingManager {
         evaluateUntrusted()
     }
 
+    /// Returns once every Live Activity and menu bar change made so far is saved.
+    func pendingWrites() async {
+        await withCheckedContinuation { continuation in
+            ProtectionOverrideManager.afterPendingWrites {
+                ControlCenterMenuBarHider.shared.afterPendingWrites { continuation.resume() }
+            }
+        }
+    }
+
     func handleApplicationWillTerminate() {
         // Keep Control Center preference intact across quits/reboots; only stop watchers.
         ControlCenterMenuBarHider.shared.stopForTermination()
