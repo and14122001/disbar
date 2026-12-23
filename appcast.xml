@@ -5,6 +5,47 @@
     <link>https://raw.githubusercontent.com/stuible/disbar/main/appcast.xml</link>
 <!-- ITEMS -->
     <item>
+      <title>Disbar 1.7.0</title>
+      <pubDate>Wed, 23 Dec 2026 05:47:04 +0000</pubDate>
+      <sparkle:version>13</sparkle:version>
+      <sparkle:shortVersionString>1.7.0</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>27.3</sparkle:minimumSystemVersion>
+      <description><![CDATA[
+<style>
+:root { color-scheme: light dark; }
+body { font: 13px -apple-system, system-ui, sans-serif; margin: 12px 14px; line-height: 1.45; }
+h2, h3 { font-size: 14px; margin: 0 0 8px; }
+ul { padding-left: 18px; margin: 0 0 10px; }
+li { margin-bottom: 6px; }
+p { margin: 0 0 10px; }
+code { font: 12px ui-monospace, Menlo, monospace; }
+a { color: -apple-system-control-accent; }
+</style>
+<h3>The menu bar icon stays hidden after wake</h3>
+<p>macOS creates the Protection Override menu bar icon again every time your Mac wakes, unlocks or starts up, and Disbar could only remove it once it was showing. Now Disbar catches the new icon as macOS creates it, usually before it's drawn (<a href="https://github.com/stuible/disbar/issues/39">#39</a>). This works with and without System &amp; App Protection Override.</p>
+<p>We reproduced this on macOS 27.3.1 and tested the fix there with display sleep, password unlock and login. We haven't been able to reproduce the icon staying for good after wake, which was also reported. If the icon still comes back on your Mac, please tell us in <a href="https://github.com/stuible/disbar/issues/39">#39</a>.</p>
+<h3>Also in this release</h3>
+<ul>
+<li><strong>The window opens in the center of the screen</strong> instead of the upper right (<a href="https://github.com/stuible/disbar/issues/40">#40</a>). You can also make it taller now, which helps with a long <strong>Trusted Apps</strong> list.</li>
+<li><strong>More patient with a busy menu bar.</strong> Without Protection Override, Disbar now gives a slow menu bar up to 10 seconds to react before trying anything else. Previously it could restart the menu bar to remove the icon (<a href="https://github.com/stuible/disbar/pull/37">#37</a>).</li>
+<li><strong>Quitting Disbar while it's removing the icon</strong> now finishes the job first, so the icon isn't left showing (<a href="https://github.com/stuible/disbar/pull/37">#37</a>).</li>
+<li><strong>Fewer needless menu bar restarts at login.</strong> Without Protection Override, Disbar could restart the menu bar after you logged in, even though no app was using Protection Override and there was no icon to hide.</li>
+<li><strong>A clear warning when the Live Activity can't be hidden.</strong> On early macOS 27.3 betas without the function Disbar needs, the window said "Disbar enabled". It now says what's wrong and what may help (<a href="https://github.com/stuible/disbar/issues/33">#33</a>).</li>
+<li><strong>Opening Disbar without its window</strong> from a script or launcher is now covered <a href="https://github.com/stuible/disbar#opening-disbar-without-its-window">in the README</a> (<a href="https://github.com/stuible/disbar/issues/36">#36</a>).</li>
+</ul>
+<h3>Thank you</h3>
+<ul>
+<li><a href="https://github.com/hexeric">@hexeric</a> for reporting that the icon came back after display sleep on macOS 27.3.1 (<a href="https://github.com/stuible/disbar/issues/39">#39</a>).</li>
+<li><a href="https://github.com/garrettchiz">@garrettchiz</a> for testing sleep and restarts, and sharing the results and a screenshot (<a href="https://github.com/stuible/disbar/issues/39">#39</a>).</li>
+<li><a href="https://github.com/FirasAleem">@FirasAleem</a> for finding that Disbar could lose the icon's removal when the menu bar was slow or Disbar quit, with a pull request (<a href="https://github.com/stuible/disbar/pull/37">#37</a>) that both fixes build on.</li>
+<li><a href="https://github.com/Carleo10032">@Carleo10032</a> for reporting the off-center window and finding the exact cause in Disbar's code (<a href="https://github.com/stuible/disbar/issues/40">#40</a>).</li>
+<li><a href="https://github.com/patel-priyank">@patel-priyank</a> for asking for a way to open Disbar without its window (<a href="https://github.com/stuible/disbar/issues/36">#36</a>).</li>
+<li><a href="https://github.com/daven1985">@daven1985</a> for reporting the unavailable indicator picker on a macOS 27.3 beta (<a href="https://github.com/stuible/disbar/issues/33">#33</a>).</li>
+</ul>
+      ]]></description>
+      <enclosure url="https://github.com/stuible/disbar/releases/download/v1.7.0/Disbar-1.7.0.zip" sparkle:edSignature="mSzBmChTvS14LCS18mIDq7rr4b3rGGGaSJVh5lA63LGcamO7W7CKKUDmx9WndVWWw4RaflITeqyZ7bEO9nv2AQ==" length="5109228" type="application/octet-stream"/>
+    </item>
+    <item>
       <title>Disbar 1.6.0</title>
       <pubDate>Mon, 21 Dec 2026 06:36:36 +0000</pubDate>
       <sparkle:version>12</sparkle:version>
