@@ -30,6 +30,7 @@ Conventions:
 - Release notes never say the update "arrives automatically" or similar.
 - No AI or Claude attribution in commits, PRs, or code.
 - Commit only when asked. If on `main`, branch first.
+- Clean up once work is merged into `main`: remove its worktrees (`git worktree remove <path>`) and delete its local branches, including `pr-<n>` review branches. Leave branches on GitHub, for history. First check that nothing would be lost: no uncommitted changes, and every commit is in `main` or on GitHub. If something would be, ask the user.
 - Changing this Mac's state (`killall MenuBarAgent`, writing Control Center or `com.apple.universalaccess` preferences, toggling permissions) needs the user's approval first. If you can't run the command yourself, give the user the exact command.
 - To hand over a build for testing, run `scripts/install-test-build.sh`. It quits every running Disbar, installs the build to `/Applications`, opens it, and confirms only that copy runs. Pass another `.app` path to install that instead, such as the previous release.
 - Evidence before claims: don't say something is fixed, passing, built or done without fresh output that shows it. Check a delegated agent's actual diff and output rather than its summary. A bug counts as fixed when its original symptom is gone, not when the code has changed.
