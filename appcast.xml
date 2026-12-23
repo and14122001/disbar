@@ -21,9 +21,10 @@ p { margin: 0 0 10px; }
 code { font: 12px ui-monospace, Menlo, monospace; }
 a { color: -apple-system-control-accent; }
 </style>
-<h3>The menu bar icon stays hidden after wake</h3>
-<p>macOS creates the Protection Override menu bar icon again every time your Mac wakes, unlocks or starts up, and Disbar could only remove it once it was showing. Now Disbar catches the new icon as macOS creates it, usually before it's drawn (<a href="https://github.com/stuible/disbar/issues/39">#39</a>). This works with and without System &amp; App Protection Override.</p>
-<p>We reproduced this on macOS 27.3.1 and tested the fix there with display sleep, password unlock and login. We haven't been able to reproduce the icon staying for good after wake, which was also reported. If the icon still comes back on your Mac, please tell us in <a href="https://github.com/stuible/disbar/issues/39">#39</a>.</p>
+<h3>It's getting better!</h3>
+<p>Most notably: The menu bar icon stays hidden after wake completely (most of the time)</p>
+<p>macOS creates the Protection Override menu bar icon again every time your Mac wakes, unlocks or starts up, and previous versions of Disbar could only remove it once it was showing. Now it catches the new icon as macOS creates it, usually before it's drawn (<a href="https://github.com/stuible/disbar/issues/39">#39</a>). This works with and without System &amp; App Protection Override.</p>
+<p>I reproduced this on macOS 27.3.1 and tested the fix there with display sleep, password unlock and login.  If the icon still comes back on your Mac, please tell us in <a href="https://github.com/stuible/disbar/issues/39">#39</a>.</p>
 <h3>Also in this release</h3>
 <ul>
 <li><strong>The window opens in the center of the screen</strong> instead of the upper right (<a href="https://github.com/stuible/disbar/issues/40">#40</a>). You can also make it taller now, which helps with a long <strong>Trusted Apps</strong> list.</li>
