@@ -48,6 +48,12 @@
               }
             }
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@”及其他 %lld 个应用未受信任，当前正在显示实时活动。"
+          }
         }
       },
       "comment" : "%1$@ is an app's name. %2$lld is how many other untrusted apps are using Protection Override: 1 or more. Add plural forms if the language needs them."
@@ -99,6 +105,12 @@
               }
             }
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@”及其他 %lld 个应用未受信任，当前正在显示菜单栏图标。"
+          }
         }
       },
       "comment" : "%1$@ is an app's name. %2$lld is how many other untrusted apps are using Protection Override: 1 or more. Add plural forms if the language needs them."
@@ -111,6 +123,12 @@
             "state" : "translated",
             "value" : "«%@» не входит в число доверенных приложений, поэтому виден Эфир активности."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@”未受信任，当前正在显示实时活动。"
+          }
         }
       }
     },
@@ -121,6 +139,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "«%@» не входит в число доверенных приложений, поэтому в строке меню виден значок."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@”未受信任，当前正在显示菜单栏图标。"
           }
         }
       }
@@ -133,6 +157,12 @@
             "state" : "translated",
             "value" : "Добавить"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "添加"
+          }
         }
       }
     },
@@ -144,6 +174,12 @@
             "state" : "translated",
             "value" : "Добавить приложение"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "添加应用"
+          }
         }
       }
     },
@@ -153,6 +189,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Все приложения"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "所有应用"
           }
         }
       }
@@ -165,6 +207,12 @@
             "state" : "translated",
             "value" : "Разрешить"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "允许"
+          }
         }
       }
     },
@@ -174,6 +222,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Разрешите доступ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "允许访问"
           }
         }
       }
@@ -185,6 +239,12 @@
             "state" : "translated",
             "value" : "Чтобы выбрать индикатор, разрешите доступ к обоим файлам настроек."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请允许访问这两个设置文件以更改显示方式。"
+          }
         }
       }
     },
@@ -194,6 +254,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Чтобы изменить этот параметр, разрешите Disbar доступ к файлам настроек."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请允许访问 Disbar 所需的设置文件以更改此选项。"
           }
         }
       }
@@ -205,6 +271,12 @@
             "state" : "translated",
             "value" : "Доступ к настройкам Эфира активности"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "允许访问实时活动设置"
+          }
         }
       }
     },
@@ -214,6 +286,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Доступ к настройкам строки меню"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "允许访问菜单栏设置"
           }
         }
       }
@@ -225,6 +303,12 @@
             "state" : "translated",
             "value" : "Чтобы Disbar мог сохранить изменения, разрешите доступ к настройкам Эфира активности."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请允许访问实时活动设置文件，以便 Disbar 保存此更改。"
+          }
         }
       }
     },
@@ -234,6 +318,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Чтобы скрыть значок, предоставьте Disbar доступ к настройкам строки меню."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请允许访问菜单栏设置文件夹，以便 Disbar 修改图标状态。"
           }
         }
       }
@@ -245,6 +335,12 @@
             "state" : "translated",
             "value" : "Разрешите Disbar доступ к настройкам строки меню, чтобы он мог их обновить."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请允许访问菜单栏设置，以便 Disbar 更新图标状态。"
+          }
         }
       }
     },
@@ -254,6 +350,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Разрешить доступ…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "允许访问…"
           }
         }
       }
@@ -265,6 +367,12 @@
             "state" : "translated",
             "value" : "Чтобы Disbar работал после перезагрузки, включите его в разделе «Объекты входа»."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请在“登录项”中允许 Disbar，以便在重启后继续生效。"
+          }
         }
       }
     },
@@ -275,6 +383,12 @@
             "state" : "translated",
             "value" : "Включите Disbar в разделе «Объекты входа»."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请在“登录项”中允许 Disbar。"
+          }
         }
       }
     },
@@ -284,6 +398,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Разрешить обход защиты…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "允许系统与App保护覆盖…"
           }
         }
       }
@@ -296,6 +416,12 @@
             "state" : "translated",
             "value" : "Разрешить…"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "允许…"
+          }
         }
       }
     },
@@ -307,6 +433,12 @@
             "state" : "translated",
             "value" : "Разрешено"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已允许"
+          }
         }
       }
     },
@@ -316,6 +448,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Применение изменений…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在应用更改…"
           }
         }
       }
@@ -327,6 +465,12 @@
             "state" : "translated",
             "value" : "Когда приложение впервые воспользуется обходом защиты, оно появится в окне Disbar. Включите переключатель рядом с ним, чтобы добавить его в доверенные."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "应用使用保护覆盖后会出现在 Disbar 窗口中，你可以在那里开启开关以信任它们。"
+          }
         }
       }
     },
@@ -336,6 +480,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Для доверенных приложений индикатор скрыт."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你信任的应用将保持静默。"
           }
         }
       }
@@ -347,6 +497,12 @@
             "state" : "translated",
             "value" : "Назад"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "返回"
+          }
         }
       }
     },
@@ -356,6 +512,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Не удаётся выбрать файл? Используйте полный доступ к диску"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法选择文件？改用“完全磁盘访问权限”"
           }
         }
       }
@@ -367,6 +529,12 @@
             "state" : "translated",
             "value" : "Отменить"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "取消"
+          }
         }
       }
     },
@@ -376,6 +544,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Проверьте доступ Disbar к файлам настроек, откройте Disbar заново и повторите удаление. Копия исходных настроек сохранена."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请检查 Disbar 对设置文件的访问权限，然后重新打开 Disbar 再试一次。你之前保存的设置仍已保留。"
           }
         }
       }
@@ -387,6 +561,12 @@
             "state" : "translated",
             "value" : "Проверить наличие обновлений…"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "检查更新…"
+          }
         }
       }
     },
@@ -396,6 +576,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Выберите приложение, которому доверяете. Для доверенных приложений индикатор скрыт."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选择要信任的应用。受信任的应用永远不会显示指示器。"
           }
         }
       }
@@ -407,6 +593,12 @@
             "state" : "translated",
             "value" : "Выберите, что показывать"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自由选择显示方式"
+          }
         }
       }
     },
@@ -416,6 +608,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Выберите, что показывать"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选择显示方式"
           }
         }
       }
@@ -428,6 +626,12 @@
             "state" : "translated",
             "value" : "Нажмите **+** под списком, выберите **Disbar** и нажмите «**Добавить**»."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "点击列表下方的 **+**，选择 **Disbar**，然后点击**添加**。"
+          }
         }
       }
     },
@@ -438,6 +642,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Нажмите **+**, выберите **Disbar** и нажмите «**Добавить**»."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "点击 **+**，选择 **Disbar**，然后点击**添加**。"
           }
         }
       }
@@ -450,6 +660,12 @@
             "state" : "translated",
             "value" : "Нажмите «**Обойти системные механизмы защиты**», затем **OK** рядом с каждым пунктом и «**Включить полный доступ к диску**»."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "点击**绕过系统保护**，依次点击每项旁边的**好**，再点击**打开完全磁盘访问**。"
+          }
         }
       }
     },
@@ -460,6 +676,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Нажмите **OK** рядом с каждым пунктом, затем «**Разрешить обход защиты системы и приложений**»."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "依次点击每项旁边的**好**，然后点击**允许系统与App保护覆盖**。"
           }
         }
       }
@@ -472,6 +694,12 @@
             "state" : "translated",
             "value" : "Нажмите ниже «**Открыть настройки полного доступа к диску…**», затем «**Полный доступ к диску**»."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "点击下方的**打开完全磁盘访问权限设置…**，然后点击**完全磁盘访问权限**。"
+          }
         }
       }
     },
@@ -483,6 +711,12 @@
             "state" : "translated",
             "value" : "Нажмите «**Открыть настройки…**»."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "点击**打开设置…**"
+          }
         }
       }
     },
@@ -492,6 +726,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Нажмите «Разрешить», чтобы выбрать папку «Preferences». Disbar изменит только список значков строки меню в Пункте управления."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "点击“允许”以选择此“Preferences”文件夹。Disbar 仅修改控制中心的菜单栏图标列表。"
           }
         }
       }
@@ -503,6 +743,12 @@
             "state" : "translated",
             "value" : "После закрытия окна Disbar продолжит работать в фоновом режиме."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "关闭此窗口后，Disbar 将继续在后台运行。"
+          }
         }
       }
     },
@@ -512,6 +758,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "При закрытии окна Disbar завершит работу."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "关闭此窗口将退出 Disbar。"
           }
         }
       }
@@ -523,6 +775,12 @@
             "state" : "translated",
             "value" : "В файле com.apple.universalaccess.plist Disbar указывает, для каких приложений нужно скрыть Эфир активности."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "com.apple.universalaccess.plist，保存着已隐藏实时活动的应用列表。Disbar 会将应用添加到其中。"
+          }
         }
       }
     },
@@ -533,6 +791,12 @@
             "state" : "translated",
             "value" : "Продолжить"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "继续"
+          }
         }
       }
     },
@@ -542,6 +806,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Пункт управления хранит список значков строки меню в папке «Preferences». Disbar отмечает в этом списке, какой значок скрыть."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "控制中心的“Preferences”文件夹，用于管理菜单栏图标列表。Disbar 会在此将图标标记为隐藏。"
           }
         }
       }
@@ -554,6 +824,12 @@
             "state" : "translated",
             "value" : "Не удалось прочитать список приложений (trackedApplications)."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法解析 trackedApplications。"
+          }
         }
       }
     },
@@ -565,6 +841,12 @@
             "state" : "translated",
             "value" : "Не удалось прочитать настройки AXVisualSupportAgent."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法读取 AXVisualSupportAgent 偏好设置。"
+          }
         }
       }
     },
@@ -574,6 +856,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Не удалось прочитать настройки Пункта управления. Проверьте доступ Disbar к файлам настроек."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法读取控制中心偏好设置，请检查 Disbar 的设置文件访问权限。"
           }
         }
       }
@@ -585,6 +873,12 @@
             "state" : "translated",
             "value" : "Не удалось восстановить все настройки"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法还原所有设置"
+          }
         }
       }
     },
@@ -594,6 +888,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Не удалось восстановить настройки строки меню. Проверьте доступ Disbar к файлам настроек."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法还原菜单栏设置，请检查 Disbar 的设置文件访问权限。"
           }
         }
       }
@@ -606,6 +906,12 @@
             "state" : "translated",
             "value" : "Не удалось обновить список приложений (trackedApplications)."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法更新 trackedApplications。"
+          }
         }
       }
     },
@@ -617,6 +923,12 @@
             "state" : "translated",
             "value" : "Не удалось сохранить настройки AXVisualSupportAgent."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法写入 AXVisualSupportAgent 偏好设置。"
+          }
         }
       }
     },
@@ -626,6 +938,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Не удалось переместить Disbar"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法移动 Disbar"
           }
         }
       }
@@ -640,6 +958,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "В этой версии macOS Disbar пока не может скрыть значок в строке меню. Готовится обновление."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disbar 暂时无法在此版本隐藏菜单栏图标，后续更新将提供支持。"
           }
         }
       }
@@ -657,6 +981,12 @@
             "state" : "translated",
             "value" : "В macOS %lld.%lld Disbar пока не может скрыть значок в строке меню."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disbar 暂不支持在 macOS %lld.%lld 上隐藏菜单栏图标。"
+          }
         }
       },
       "comment" : "The two numbers are a macOS version, such as 27.3."
@@ -668,6 +998,12 @@
             "state" : "translated",
             "value" : "Другие настройки не изменятся. Данные не покидают Mac. Отозвать доступ можно в разделе «Системные настройки» › «Конфиденциальность и безопасность»."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disbar 不会修改这些文件中的其他任何内容，也不会上传任何数据。你随时可以在“系统设置 › 隐私与安全性”中撤销访问权限。"
+          }
         }
       }
     },
@@ -677,6 +1013,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Disbar выключен"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disbar 已停用"
           }
         }
       }
@@ -698,6 +1040,12 @@
             "state" : "translated",
             "value" : "Disbar включён"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disbar 已启用"
+          }
         }
       }
     },
@@ -707,6 +1055,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Справка Disbar"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disbar 帮助"
           }
         }
       }
@@ -718,6 +1072,12 @@
             "state" : "translated",
             "value" : "Чтобы скрыть оба индикатора, Disbar меняет два файла настроек macOS. Нажмите «Разрешить…» рядом с каждым, затем «Разрешить» в новом окне. Disbar сам выберет файл."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disbar 通过修改两个 macOS 设置文件来隐藏实时活动和菜单栏图标。请依次点击右侧的“允许…”，然后在弹出的窗口中点击“允许”，Disbar 会自动为你定位到正确的文件。"
+          }
         }
       }
     },
@@ -727,6 +1087,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Disbar автоматически скрывает значок в строке меню. Чтобы проверить, исчез ли он, нужно разрешение на обход защиты."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disbar 会自动隐藏菜单栏图标，但未授予“系统与App保护覆盖”权限时无法直接确认图标是否已消失。"
           }
         }
       }
@@ -738,6 +1104,12 @@
             "state" : "translated",
             "value" : "macOS показывает Эфир активности как обычно."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disbar 将保留 macOS 默认的实时活动显示。"
+          }
         }
       }
     },
@@ -747,6 +1119,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Disbar потерял доступ к файлам настроек. Значок может появиться снова."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disbar 已失去对设置文件的访问权限，菜单栏图标可能会重新出现。"
           }
         }
       }
@@ -758,6 +1136,12 @@
             "state" : "translated",
             "value" : "Приложению Disbar нужен доступ"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disbar 需要访问权限"
+          }
         }
       }
     },
@@ -767,6 +1151,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Требуется внимание"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disbar 需要处理"
           }
         }
       }
@@ -778,6 +1168,12 @@
             "state" : "translated",
             "value" : "Disbar попытался скрыть значок, но macOS не подтвердила, что он исчез. Разрешите обход защиты, чтобы Disbar мог проверить строку меню."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disbar 已尝试移除菜单栏图标，但未能确认是否消失。请允许“系统与App保护覆盖”权限，以便 Disbar 直接检查菜单栏。"
+          }
         }
       }
     },
@@ -788,6 +1184,12 @@
             "state" : "translated",
             "value" : "При удалении Disbar восстановит настройки значка обхода защиты в строке меню и Эфира активности, удалит себя из объектов входа и переместится в Корзину.\n\nЗатем в разделе «Системные настройки» › «Конфиденциальность и безопасность» можно отозвать у Disbar доступ к файлам и разрешение «Обход защиты системы и приложений»."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disbar 将把保护覆盖的菜单栏图标和实时活动恢复为 macOS 默认状态，从登录项中移除自身，并将应用移至废纸篓。\n\n卸载后，你也可以前往“系统设置 › 隐私与安全性”移除 Disbar 的文件访问权限以及“系统与App保护覆盖”权限。"
+          }
         }
       }
     },
@@ -797,6 +1199,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Готово"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完成"
           }
         }
       }
@@ -809,6 +1217,12 @@
             "state" : "translated",
             "value" : "Чтобы завершить удаление, перетяните Disbar в Корзину в Finder.\n\n%@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请在“访达”中将 Disbar 拖入废纸篓以完成卸载。\n\n%@"
+          }
         }
       }
     },
@@ -818,6 +1232,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Введите пароль и нажмите «**Изменить настройки**»."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "输入密码并点击**修改设置**。"
           }
         }
       }
@@ -829,6 +1249,12 @@
             "state" : "translated",
             "value" : "При необходимости введите пароль."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如有提示，请输入密码。"
+          }
         }
       }
     },
@@ -838,6 +1264,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Основные"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通用"
           }
         }
       }
@@ -849,6 +1281,12 @@
             "state" : "translated",
             "value" : "Disbar скрывает значок в строке меню в фоновом режиме…"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在后台隐藏菜单栏图标…"
+          }
         }
       }
     },
@@ -858,6 +1296,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Disbar скрывает значок в строке меню… Пока он ещё виден."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在隐藏菜单栏图标… macOS 当前正在显示该图标。"
           }
         }
       }
@@ -870,6 +1314,12 @@
             "state" : "translated",
             "value" : "Частичный"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不完整"
+          }
         }
       }
     },
@@ -880,6 +1330,12 @@
             "state" : "translated",
             "value" : "Защита Mac остаётся включённой"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "系统保护不受影响"
+          }
         }
       }
     },
@@ -889,6 +1345,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Выбранные настройки будут действовать и после перезагрузки."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "确保重启后继续保持你的设置生效。"
           }
         }
       }
@@ -901,6 +1363,12 @@
             "state" : "translated",
             "value" : "Последний раз — %@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "上次使用：%@"
+          }
         }
       }
     },
@@ -910,6 +1378,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Эфир активности и значок в строке меню скрыты."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "实时活动和菜单栏图标均已隐藏。"
           }
         }
       }
@@ -921,6 +1395,12 @@
             "state" : "translated",
             "value" : "Эфир активности скрыт. Вместо него в строке меню виден значок."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "实时活动已隐藏，应用将改用菜单栏图标提示。"
+          }
         }
       }
     },
@@ -930,6 +1410,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Эфир активности скрыт. Для всех приложений виден значок в строке меню."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "实时活动保持隐藏，所有应用统一显示菜单栏图标。"
           }
         }
       }
@@ -942,6 +1428,12 @@
             "state" : "translated",
             "value" : "Эфир активности"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "实时活动"
+          }
         }
       }
     },
@@ -951,6 +1443,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Настройки Эфира активности"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "实时活动设置"
           }
         }
       }
@@ -968,6 +1466,12 @@
             "state" : "translated",
             "value" : "macOS %lld.%lld пока не поддерживается"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "暂不支持 macOS %lld.%lld"
+          }
         }
       },
       "comment" : "The two numbers are a macOS version, such as 27.3."
@@ -979,6 +1483,12 @@
             "state" : "translated",
             "value" : "Чтобы сохранить разрешения и запускаться при входе, Disbar должен находиться в папке «Программы». Disbar переместится туда и откроется снова."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "只有在“应用程序”文件夹中运行时，macOS 才允许 Disbar 保留权限并开机自启。Disbar 将自动移动并重新打开。"
+          }
         }
       }
     },
@@ -989,6 +1499,12 @@
             "state" : "translated",
             "value" : "Когда приложение использует разрешение «Обход защиты системы и приложений», macOS показывает Эфир активности и значок в строке меню. Disbar позволяет скрыть их."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每当有应用使用“系统与App保护覆盖”权限时，macOS 都会显示实时活动和菜单栏图标。Disbar 可以帮你把它们藏起来。"
+          }
         }
       }
     },
@@ -998,6 +1514,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "macOS показывает Эфир активности для всех приложений."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS 将为所有应用显示实时活动。"
           }
         }
       }
@@ -1010,6 +1532,12 @@
             "state" : "translated",
             "value" : "Значок в строке меню"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "菜单栏图标"
+          }
         }
       }
     },
@@ -1019,6 +1547,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Настройки строки меню"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "菜单栏设置"
           }
         }
       }
@@ -1030,6 +1564,12 @@
             "state" : "translated",
             "value" : "Переместить Disbar в папку «Программы»?"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "将 Disbar 移至“应用程序”文件夹？"
+          }
         }
       }
     },
@@ -1039,6 +1579,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Переместить в «Программы»"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移至应用程序"
           }
         }
       }
@@ -1051,6 +1597,12 @@
             "state" : "translated",
             "value" : "Ничего"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不显示"
+          }
         }
       }
     },
@@ -1060,6 +1612,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "В этой версии macOS функция недоступна."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "当前 macOS 版本不支持此功能。"
           }
         }
       }
@@ -1071,6 +1629,12 @@
             "state" : "translated",
             "value" : "При обходе защиты оба индикатора скрыты. Это рекомендуемый вариант."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "应用使用保护覆盖时不显示任何提示。推荐选项。"
+          }
         }
       }
     },
@@ -1081,6 +1645,12 @@
             "state" : "translated",
             "value" : "Disbar скрывает только индикаторы. Если выключить Disbar, они появятся снова."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不会关闭任何系统安全机制；关闭 Disbar 后一切恢复原状。"
+          }
         }
       }
     },
@@ -1090,6 +1660,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Когда приложение управляет Mac, можно скрыть оба индикатора или оставить один — значок в строке меню или Эфир активности."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "当应用接管控制时，可选择完全不显示、仅显示菜单栏图标，或保留实时活动。"
           }
         }
       }
@@ -1102,6 +1678,12 @@
             "state" : "translated",
             "value" : "Выкл."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未开启"
+          }
         }
       }
     },
@@ -1111,6 +1693,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Если этот параметр выключен, для новых приложений появляется Эфир активности."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "关闭时，Disbar 尚未记录的新应用将显示实时活动。"
           }
         }
       }
@@ -1122,6 +1710,12 @@
             "state" : "translated",
             "value" : "Если этот параметр выключен, для новых приложений в строке меню появляется значок."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "关闭时，Disbar 尚未记录的新应用将显示菜单栏图标。"
+          }
         }
       }
     },
@@ -1131,6 +1725,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Индикатор появится только для остальных приложений. Ваш выбор сохранится после перезагрузки."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "仅对未受信任的应用显示提示，且重启后依然保持你的设置。"
           }
         }
       }
@@ -1142,6 +1742,12 @@
             "state" : "translated",
             "value" : "Открывать при входе"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "登录时打开"
+          }
         }
       }
     },
@@ -1151,6 +1757,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Разрешите запуск при входе"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“登录时打开”需要批准"
           }
         }
       }
@@ -1162,6 +1774,12 @@
             "state" : "translated",
             "value" : "Открыть настройки полного доступа к диску…"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开完全磁盘访问权限设置…"
+          }
         }
       }
     },
@@ -1171,6 +1789,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Открыть «Объекты входа»…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开登录项…"
           }
         }
       }
@@ -1182,6 +1806,12 @@
             "state" : "translated",
             "value" : "Открыть настройки…"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开设置…"
+          }
         }
       }
     },
@@ -1191,6 +1821,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Разрешения…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "权限设置…"
           }
         }
       }
@@ -1203,6 +1839,12 @@
             "state" : "translated",
             "value" : "В Finder перетяните Disbar в папку «Программы» и откройте его оттуда.\n\n%@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请在“访达”中将 Disbar 拖入“应用程序”文件夹，然后从那里打开。\n\n%@"
+          }
         }
       }
     },
@@ -1214,6 +1856,12 @@
             "state" : "translated",
             "value" : "Обход защиты системы и приложений"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "系统与App保护覆盖"
+          }
         }
       }
     },
@@ -1223,6 +1871,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Индикатор обхода защиты"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保护覆盖指示器"
           }
         }
       }
@@ -1235,6 +1889,12 @@
             "state" : "translated",
             "value" : "Значок обхода защиты в строке меню"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保护覆盖菜单栏图标"
+          }
         }
       }
     },
@@ -1244,6 +1904,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Завершить"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "退出"
           }
         }
       }
@@ -1255,6 +1921,12 @@
             "state" : "translated",
             "value" : "Рекомендуется. Disbar сможет проверить, скрыт ли значок в строке меню."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "推荐开启。让 Disbar 能够确认菜单栏图标已彻底消失。"
+          }
         }
       }
     },
@@ -1264,6 +1936,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Что нового"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "发行说明"
           }
         }
       }
@@ -1276,6 +1954,12 @@
             "state" : "translated",
             "value" : "Удалить приложение из списка"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移除应用"
+          }
         }
       }
     },
@@ -1285,6 +1969,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Удалить из списка"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "从列表中移除"
           }
         }
       }
@@ -1296,6 +1986,12 @@
             "state" : "translated",
             "value" : "Сообщить о проблеме…"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "反馈问题…"
+          }
         }
       }
     },
@@ -1305,6 +2001,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Выберите файл «com.apple.universalaccess.plist» и нажмите «Разрешить»."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选中“com.apple.universalaccess.plist”，然后点击“允许”。"
           }
         }
       }
@@ -1316,6 +2018,12 @@
             "state" : "translated",
             "value" : "Доступ к файлам настроек"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "设置文件访问权限"
+          }
         }
       }
     },
@@ -1326,6 +2034,12 @@
             "state" : "translated",
             "value" : "Настройки восстановлены, но переместить Disbar в Корзину не удалось"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "设置已还原，但无法将 Disbar 移至废纸篓"
+          }
         }
       }
     },
@@ -1335,6 +2049,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Настройки…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "设置…"
           }
         }
       }
@@ -1347,6 +2067,12 @@
             "state" : "translated",
             "value" : "Для каких приложений"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "显示对象"
+          }
         }
       }
     },
@@ -1357,6 +2083,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Шаг %lld из 3"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "第 %lld 步，共 3 步"
           }
         }
       }
@@ -1369,6 +2101,12 @@
             "state" : "translated",
             "value" : "Обход защиты системы и приложений"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "系统与App保护覆盖"
+          }
         }
       }
     },
@@ -1378,6 +2116,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Не удаётся скрыть Эфир активности"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法隐藏实时活动"
           }
         }
       }
@@ -1389,6 +2133,12 @@
             "state" : "translated",
             "value" : "Не удаётся скрыть значок в строке меню"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法隐藏菜单栏图标"
+          }
         }
       }
     },
@@ -1398,6 +2148,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Значок по-прежнему виден в строке меню. Disbar будет повторять попытки скрыть его каждые несколько минут."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "菜单栏图标仍在显示。Disbar 暂时未能移除它，将每隔几分钟自动重试。"
           }
         }
       }
@@ -1409,6 +2165,12 @@
             "state" : "translated",
             "value" : "Когда Эфир активности скрыт, macOS показывает значок в строке меню."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "隐藏实时活动后，macOS 会在菜单栏中显示该图标。"
+          }
         }
       }
     },
@@ -1418,6 +2180,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Автоматически доверять новым приложениям"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自动信任新应用"
           }
         }
       }
@@ -1429,6 +2197,12 @@
             "state" : "translated",
             "value" : "Укажите доверенные приложения"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "信任常用应用"
+          }
         }
       }
     },
@@ -1438,6 +2212,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Доверенные приложения"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "受信任的应用"
           }
         }
       }
@@ -1449,6 +2229,12 @@
             "state" : "translated",
             "value" : "Эфир активности виден только для недоверенных приложений."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "受信任的应用保持静默，其他应用显示实时活动。"
+          }
         }
       }
     },
@@ -1458,6 +2244,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Значок в строке меню виден только для недоверенных приложений."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "受信任的应用保持静默，其他应用显示菜单栏图标。"
           }
         }
       }
@@ -1469,6 +2261,12 @@
             "state" : "translated",
             "value" : "Для доверенных приложений из списка ниже индикатор скрыт."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下方列出的受信任应用不会显示该指示器。"
+          }
         }
       }
     },
@@ -1478,6 +2276,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Повторить"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重试"
           }
         }
       }
@@ -1489,6 +2293,12 @@
             "state" : "translated",
             "value" : "Включите переключатель рядом с приложением, которому доверяете. Для него индикатор будет скрыт."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "开启开关即表示信任该应用。受信任的应用永远不会显示指示器。"
+          }
         }
       }
     },
@@ -1498,6 +2308,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Удалить"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "卸载"
           }
         }
       }
@@ -1509,6 +2325,12 @@
             "state" : "translated",
             "value" : "Удалить Disbar?"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "卸载 Disbar？"
+          }
         }
       }
     },
@@ -1518,6 +2340,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Удалить Disbar…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "卸载 Disbar…"
           }
         }
       }
@@ -1530,6 +2358,12 @@
             "state" : "translated",
             "value" : "Неизвестное значение параметра видимости значка в строке меню."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未知的菜单可见性配置值。"
+          }
         }
       }
     },
@@ -1539,6 +2373,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Только недоверенные"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未受信任的应用"
           }
         }
       }
@@ -1550,6 +2390,12 @@
             "state" : "translated",
             "value" : "Сейчас использует обход защиты"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保护覆盖生效中"
+          }
         }
       }
     },
@@ -1559,6 +2405,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Сейчас использует обход защиты · Виден Эфир активности"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保护覆盖生效中 · 实时活动显示中"
           }
         }
       }
@@ -1570,6 +2422,12 @@
             "state" : "translated",
             "value" : "Сейчас использует обход защиты · Виден значок в строке меню"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保护覆盖生效中 · 菜单栏图标显示中"
+          }
         }
       }
     },
@@ -1579,6 +2437,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ожидание доступа…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在等待授权…"
           }
         }
       }
@@ -1590,6 +2454,12 @@
             "state" : "translated",
             "value" : "Добро пожаловать в Disbar"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "欢迎使用 Disbar"
+          }
         }
       }
     },
@@ -1599,6 +2469,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Настройки можно в любой момент изменить в окне Disbar."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你可以随时在 Disbar 窗口中更改此设置。"
           }
         }
       }
