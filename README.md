@@ -23,7 +23,7 @@
 
 - **Choose what macOS shows** when an app uses Protection Override: nothing, a small menu bar icon, or the Live Activity (the Dynamic Island pill on supported MacBook Pros).
 - **Trusted Apps:** show that indicator only for apps you haven't trusted, so the apps you rely on stay quiet and anything new still stands out.
-- **Keeps it that way:** hides the fallback menu bar icon again after restarts, wake from sleep and MenuBarAgent restarts. Works without Protection Override too ([#25](https://github.com/stuible/disbar/issues/25)).
+- **Keeps it that way:** catches the fallback menu bar icon when macOS brings it back after a restart, wake or unlock, usually before you see it. Works without Protection Override too ([#25](https://github.com/stuible/disbar/issues/25)).
 
 ## Download & Install
 
@@ -84,7 +84,7 @@ Disbar changes two macOS settings for you: one that hides the Live Activity, and
 
 - **Hide Live Activity:** calls `_AXAPIUsageSetLiveActivityHiddenForClient` in `/usr/lib/libAccessibility.dylib` for each app macOS lists as a Protection Override client: every app, or only trusted ones. With **Live Activity** for **All Apps**, Disbar only undoes its own changes. While anything is hidden, Disbar watches macOS's list of apps using Protection Override, new event taps and the public unified log (`MenuBarAgent` Live Activity events) to catch new apps within a second or two, with a 15-second check as a backup.
 - **Menu bar icon for untrusted apps:** Live Activities stay hidden for every app, and Disbar shows the menu bar icon again only while an app outside the Trusted Apps list is using Protection Override.
-- **Hide Fallback Menu Bar Icon:** uses `CFPreferences` to turn off `AXVisualSupportAgent`’s status item in both user-wide and Mac-specific preferences. In Control Center’s `trackedApplications` list, Disbar changes only `isAllowed` for an existing entry, preserving its other settings. If the icon still shows, Disbar briefly marks it as allowed and then not allowed again while `MenuBarAgent` is running. `MenuBarAgent` treats that change as the user removing the icon, so no ⌘-drag is needed. When you hide a Live Activity yourself, or after the Mac wakes, Disbar removes the icon as soon as it appears. With Protection Override allowed, Disbar checks the menu bar directly (Accessibility). Without it, Disbar watches `MenuBarAgent`'s status-item scene events in the unified log and treats the icon's scenes being unregistered after the flip as confirmation. That's a strong hint, not a look at the screen, so the window says "can't confirm".
+- **Hide Fallback Menu Bar Icon:** uses `CFPreferences` to turn off `AXVisualSupportAgent`’s status item in both user-wide and Mac-specific preferences. In Control Center’s `trackedApplications` list, Disbar changes only `isAllowed` for an existing entry, preserving its other settings. `MenuBarAgent` ignores that setting when it creates a new icon, as it does after wake, unlock and login. It only obeys a change from allowed to not allowed made after that, which it treats as the user removing the icon, so no ⌘-drag is needed. So while there's no icon, Disbar leaves the entry allowed, and marks it not allowed as soon as the unified log shows `MenuBarAgent` creating one, usually before it's drawn. If an icon is already showing, Disbar briefly marks it as allowed and then not allowed again. Quitting Disbar leaves the entry not allowed. With Protection Override allowed, Disbar checks the menu bar directly (Accessibility). Without it, Disbar watches `MenuBarAgent`'s status-item scene events in the unified log and treats the icon's scenes being unregistered after the flip as confirmation. That's a strong hint, not a look at the screen, so the window says "can't confirm".
 - **Access to just two settings files:** both are protected by macOS. Choosing each one in an Open panel inside Disbar gives Disbar access to only that file or folder, and Control Center's folder also gets macOS's "data from other apps" permission. macOS remembers both, and Disbar also keeps a security-scoped bookmark for each. AXVisualSupportAgent's Mac-specific preferences need no permission.
 - **Everything else keeps working:** Focus, Live Activities from other apps, and Clock → Notification Center all work normally.
 - **SIP stays enabled:** Disbar never modifies system files or requires disabling System Integrity Protection.
@@ -99,6 +99,18 @@ brew install --cask stuible/tap/disbar
 ```
 
 Then open Disbar from Applications and follow the setup above. Disbar updates itself, so `brew upgrade` isn't needed. Use `brew uninstall --cask disbar` to remove it.
+
+## Opening Disbar Without Its Window
+
+**Open at login** already starts Disbar in the background. If you start Disbar with something else, such as a script or another launcher, add the `--background` argument:
+
+```bash
+open -a Disbar --args --background
+```
+
+To see the window, open Disbar again as usual.
+
+Use `--background` only when Disbar isn't already running. If it is, this command opens the window.
 
 ## Building from Source (Developers)
 

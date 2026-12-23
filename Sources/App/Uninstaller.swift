@@ -2,6 +2,9 @@ import AppKit
 
 @MainActor
 enum Uninstaller {
+    /// Keeps Disbar running after its window closes until everything is restored.
+    private(set) static var isRunning = false
+
     static func restore() async -> Bool {
         let menuOK = await withCheckedContinuation { continuation in
             ControlCenterMenuBarHider.shared.restorePreferences { continuation.resume(returning: $0) }
@@ -10,7 +13,7 @@ enum Uninstaller {
         return menuOK && activitiesOK
     }
 
-    static func confirmAndUninstall() {
+    static func confirmAndUninstall(closeWindow: @escaping () -> Void) {
         let alert = NSAlert()
         alert.messageText = "Uninstall Disbar?"
         alert.informativeText = "Disbar will put the Protection Override menu bar icon and Live Activities back the way macOS had them, remove itself from Login Items, and move itself to the Trash.\n\nYou can also remove Disbar’s file access and System & App Protection Override in System Settings › Privacy & Security afterwards."
@@ -21,8 +24,8 @@ enum Uninstaller {
 
         Task {
             AccessRelauncher.disarm()
-            (NSApp.delegate as? AppDelegate)?.discardSettingsWindow()
-            NSApp.windows.forEach { $0.orderOut(nil) }
+            isRunning = true
+            closeWindow()
             guard await restore() else {
                 let error = NSAlert()
                 error.messageText = "Could not restore all settings"

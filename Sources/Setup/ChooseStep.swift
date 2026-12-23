@@ -42,7 +42,7 @@ struct ChooseStep: View {
             }
             .formStyle(.grouped)
             .scrollDisabled(true)
-            .fitToContent()
+            .fixedSize(horizontal: false, vertical: true)
             SetupFooter(step: .choose, primary: "Done", onBack: onBack) {
                 model.setOpenAtLogin(openAtLogin)
                 // Saved before onboarding completes (which starts background work), so nothing runs

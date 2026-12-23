@@ -1,9 +1,9 @@
 import AppKit
-import SwiftUI
 
+/// Disbar's life outside its window: launching (invisibly at login), reopening and quitting.
 @MainActor
-final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
-    private var settingsWindow: NSWindow?
+final class AppDelegate: NSObject, NSApplicationDelegate {
+    let window = WindowModel()
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         let isBackgroundLaunch = CommandLine.arguments.contains("--background") || LoginItemManager.wasLaunchedAtLogin
@@ -18,17 +18,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         MenuBarHidingManager.shared.migrateIndicatorSettings()
         MenuBarHidingManager.shared.startIfActive(forceReapply: forceReapply)
 
-        NotificationCenter.default.addObserver(forName: .disbarAccessGranted, object: nil, queue: .main) { _ in
-            MainActor.assumeIsolated { self.accessGranted() }
-        }
         NSWorkspace.shared.notificationCenter.addObserver(forName: NSWorkspace.willPowerOffNotification,
                                                           object: nil, queue: .main) { _ in
             MainActor.assumeIsolated { AccessRelauncher.disarm() }
         }
 
-        if !isBackgroundLaunch {
-            showSettingsWindow()
-        }
+        if !isBackgroundLaunch { window.open() }
     }
 
     private var terminationSource: DispatchSourceSignal?
@@ -46,12 +41,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         terminationSource = source
     }
 
-    /// Access was just granted: stop the relaunch helper and bring the
-    /// window back in front of System Settings.
-    private func accessGranted() {
-        AccessRelauncher.disarm()
-        if settingsWindow?.isVisible == true { showSettingsWindow() }
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        window.open()
+        return false
     }
+
+    /// `WindowModel.didClose()` decides, since Disbar usually keeps running without its window.
+    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { false }
 
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
         AccessRelauncher.handleTermination()
@@ -60,123 +56,5 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 
     func applicationWillTerminate(_ notification: Notification) {
         MenuBarHidingManager.shared.handleApplicationWillTerminate()
-    }
-
-    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
-        showSettingsWindow()
-        return true
-    }
-
-    func showSettingsWindow() {
-        if NSApp.activationPolicy() != .regular {
-            NSApp.setActivationPolicy(.regular)
-            NSApp.mainMenu = Self.makeMainMenu()
-        }
-        if let window = settingsWindow {
-            window.makeKeyAndOrderFront(nil)
-            NSApp.activate(ignoringOtherApps: true)
-            return
-        }
-
-        let contentView = RootView()
-        let hosting = NSHostingController(rootView: contentView)
-        let window = NSWindow(contentViewController: hosting)
-        window.title = "Disbar"
-        window.styleMask = [.titled, .closable, .miniaturizable]
-        window.isReleasedWhenClosed = false
-        window.delegate = self
-        window.center()
-        window.makeKeyAndOrderFront(nil)
-        self.settingsWindow = window
-
-        NSApp.activate(ignoringOtherApps: true)
-    }
-
-    func discardSettingsWindow() {
-        settingsWindow?.delegate = nil
-        settingsWindow?.close()
-        settingsWindow = nil
-    }
-
-    func windowWillClose(_ notification: Notification) {
-        NotificationCenter.default.post(name: .disbarWindowWillClose, object: nil)
-        AccessRelauncher.disarm()
-        AccessRelauncher.consumeResume()
-        settingsWindow?.delegate = nil
-        settingsWindow = nil
-        if !MenuBarHidingManager.shared.isActive {
-            // Live Activity or menu bar changes may still be saving; quit once both queues finish.
-            ProtectionOverrideManager.afterPendingWrites {
-                ControlCenterMenuBarHider.shared.afterPendingWrites {
-                    NSApp.terminate(nil)
-                }
-            }
-            return
-        }
-        // Back to invisible: no Dock icon, no menu bar.
-        NSApp.setActivationPolicy(.accessory)
-    }
-
-    @objc func checkForUpdates(_ sender: Any?) { UpdaterManager.shared.checkForUpdates() }
-    @objc func uninstall(_ sender: Any?) { Uninstaller.confirmAndUninstall() }
-    @objc func showSettings(_ sender: Any?) {
-        showSettingsWindow()
-        NotificationCenter.default.post(name: .disbarShowSettings, object: nil)
-    }
-
-    @objc func openHelp(_ sender: Any?) { Self.open("https://github.com/stuible/disbar#readme") }
-    @objc func openReleaseNotes(_ sender: Any?) { Self.open("https://github.com/stuible/disbar/releases/latest") }
-    @objc func reportIssue(_ sender: Any?) {
-        let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "?"
-        let os = ProcessInfo.processInfo.operatingSystemVersionString
-        let body = "**Disbar:** \(version)\n**macOS:** \(os)\n\n**What happened?**\n\n**What did you expect?**\n"
-        var c = URLComponents(string: "https://github.com/stuible/disbar/issues/new")!
-        c.queryItems = [URLQueryItem(name: "body", value: body)]
-        if let url = c.url { NSWorkspace.shared.open(url) }
-    }
-    private static func open(_ s: String) { if let u = URL(string: s) { NSWorkspace.shared.open(u) } }
-
-    @objc func showPermissions(_ sender: Any?) {
-        showSettingsWindow()
-        NotificationCenter.default.post(name: .disbarShowPermissions, object: nil)
-    }
-
-    private static func makeMainMenu() -> NSMenu {
-        let main = NSMenu()
-
-        let appItem = NSMenuItem()
-        main.addItem(appItem)
-        let app = NSMenu(title: "Disbar")
-        appItem.submenu = app
-        app.addItem(withTitle: "About Disbar", action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)), keyEquivalent: "")
-        app.addItem(withTitle: "Check for Updates…", action: #selector(AppDelegate.checkForUpdates(_:)), keyEquivalent: "")
-        app.addItem(.separator())
-        app.addItem(withTitle: "Settings…", action: #selector(AppDelegate.showSettings(_:)), keyEquivalent: ",")
-        app.addItem(withTitle: "Permissions…", action: #selector(AppDelegate.showPermissions(_:)), keyEquivalent: "")
-        app.addItem(.separator())
-        app.addItem(withTitle: "Uninstall Disbar…", action: #selector(AppDelegate.uninstall(_:)), keyEquivalent: "")
-        app.addItem(.separator())
-        app.addItem(withTitle: "Hide Disbar", action: #selector(NSApplication.hide(_:)), keyEquivalent: "h")
-        app.addItem(.separator())
-        app.addItem(withTitle: "Quit Disbar", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
-
-        let windowItem = NSMenuItem()
-        main.addItem(windowItem)
-        let window = NSMenu(title: "Window")
-        windowItem.submenu = window
-        window.addItem(withTitle: "Close", action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
-        window.addItem(withTitle: "Minimize", action: #selector(NSWindow.performMiniaturize(_:)), keyEquivalent: "m")
-        NSApp.windowsMenu = window
-
-        let helpItem = NSMenuItem()
-        main.addItem(helpItem)
-        let help = NSMenu(title: "Help")
-        helpItem.submenu = help
-        help.addItem(withTitle: "Disbar Help", action: #selector(AppDelegate.openHelp(_:)), keyEquivalent: "?")
-        help.addItem(withTitle: "Release Notes", action: #selector(AppDelegate.openReleaseNotes(_:)), keyEquivalent: "")
-        help.addItem(.separator())
-        help.addItem(withTitle: "Report an Issue…", action: #selector(AppDelegate.reportIssue(_:)), keyEquivalent: "")
-        NSApp.helpMenu = help
-        return main
     }
 }

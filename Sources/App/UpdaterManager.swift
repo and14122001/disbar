@@ -27,7 +27,7 @@ final class UpdaterManager {
     var lastCheck: Date? { controller.updater.lastUpdateCheckDate }
 
     func checkForUpdates() {
-        NSApp.activate(ignoringOtherApps: true)
+        NSApp.activate()
         controller.checkForUpdates(nil)
     }
 }

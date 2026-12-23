@@ -1,35 +1,27 @@
 import SwiftUI
 
 struct RootView: View {
-    @State private var model = AppModel()
-    // Reopened after macOS quit Disbar while it waited for Full Disk Access: go back to that step.
-    @State private var showingSetup = !MenuBarHidingManager.shared.hasCompletedOnboarding || AccessRelauncher.isResuming
-    @State private var permissionsOnly = MenuBarHidingManager.shared.hasCompletedOnboarding && AccessRelauncher.isResuming
+    let window: WindowModel
+    private var model: AppModel { window.content }
 
     var body: some View {
         Group {
-            if showingSetup {
-                SetupView(model: model, permissionsOnly: permissionsOnly) {
-                    model.completeOnboarding()
-                    showingSetup = false
-                }
-            } else {
+            switch window.screen {
+            case .setup(let step):
+                SetupView(model: model, step: step, onStep: { window.show(.setup($0)) }, onDone: window.finishSetup)
+            case .permissions:
+                SetupView(model: model, step: .access, permissionsOnly: true, onDone: window.finishSetup)
+            case .main:
                 MainView(model: model)
             }
         }
-        .onReceive(NotificationCenter.default.publisher(for: .disbarShowSettings)) { _ in
-            // Leave setup only once Disbar has access to at least one folder.
-            if MenuBarHidingManager.shared.hasCompletedOnboarding || model.hasAnyAccess {
-                model.completeOnboarding()
-                showingSetup = false
-            }
-        }
-        .onReceive(NotificationCenter.default.publisher(for: .disbarWindowWillClose)) { _ in
-            model.resetListOrder()
-        }
-        .onReceive(NotificationCenter.default.publisher(for: .disbarShowPermissions)) { _ in
-            permissionsOnly = MenuBarHidingManager.shared.hasCompletedOnboarding
-            showingSetup = true
+        .onAppear(perform: window.didOpen)
+        .onDisappear(perform: window.didClose)
+        .onChange(of: model.access) { _, access in
+            // Access was just granted: come back in front of System Settings.
+            guard access == .full else { return }
+            AccessRelauncher.disarm()
+            window.open()
         }
     }
 }

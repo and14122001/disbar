@@ -1,8 +1,11 @@
 import AppKit
+import os
 import ServiceManagement
 
 @MainActor
 enum LoginItemManager {
+    private static let log = Logger(subsystem: "com.stuible.Disbar", category: "loginItem")
+
     /// The pre-1.3 hand-written LaunchAgent, migrated away from on launch.
     private static var legacyPlistURL: URL {
         FileManager.default.homeDirectoryForCurrentUser
@@ -22,7 +25,7 @@ enum LoginItemManager {
                 if status != .notRegistered && status != .notFound { try SMAppService.mainApp.unregister() }
             }
         } catch {
-            NSLog("Disbar: login item update failed: \(error)")
+            log.error("Login item update failed: \(error, privacy: .public)")
         }
     }
 

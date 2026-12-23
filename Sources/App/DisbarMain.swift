@@ -1,8 +1,7 @@
-import AppKit
 import SwiftUI
 
 @main
-struct DisbarMain {
+enum DisbarMain {
     @MainActor static func main() {
         if CommandLine.arguments.dropFirst().first == "--restore" {
             Task { @MainActor in
@@ -14,10 +13,6 @@ struct DisbarMain {
             }
             dispatchMain()
         }
-        let app = NSApplication.shared
-        let delegate = AppDelegate()
-        app.delegate = delegate
-        app.setActivationPolicy(.accessory)
-        app.run()
+        DisbarApp.main()
     }
 }

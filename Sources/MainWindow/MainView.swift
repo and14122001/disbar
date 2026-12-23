@@ -18,10 +18,12 @@ struct MainView: View {
                 }
             }
             .formStyle(.grouped)
-            .fitToContent(maxHeight: 670)
             MainFooter(model: model)
         }
         .frame(width: 500)
+        // Like System Settings: the Form fills the window and scrolls, and the window can be made taller.
+        // It opens at its minimum, which has room for everything but the Trusted Apps list.
+        .frame(minHeight: 568, maxHeight: .infinity)
         .task { await model.monitor() }
     }
 }

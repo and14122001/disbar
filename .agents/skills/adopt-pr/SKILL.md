@@ -1,23 +1,24 @@
 ---
 name: adopt-pr
-description: Take a contributor's PR, or an idea from another project such as NoLive, into Disbar on its own branch. Improve it, credit the author on every commit that uses their work, and track it for the release. Use whenever the user wants to adopt, fold in, integrate, take over or "use the good parts of" a PR, or to borrow a feature or approach from another project.
+description: Take a contributor's PR, or an idea from another project such as NoLive, into Disbar on its own branch. Write the code from scratch, credit the author on every commit that uses their work or idea, and track it for the release. Use whenever the user wants to adopt, fold in, integrate, take over or "use the good parts of" a PR, or to borrow a feature or approach from another project.
 ---
 
 # Adopt a contributor's work
 
-Keep the best of someone's work, make it better, and make sure they get the credit. Read `AGENTS.md` first, especially **GitHub replies**.
+Take the best ideas from someone's work, write our own version, and make sure they get the credit. Read `AGENTS.md` first, especially **GitHub replies**.
 
 Credit matters a great deal here: the user once rewrote history after a release so a contributor would show on the commit that used their idea. Get it right the first time.
 
 ## 1. Before starting
 
-- **Review first.** Run the `review-pr` skill on the PR, unless that was just done in this conversation. Its security step comes first: never build a contributor's branch without first reading their changes to `build.sh`, `scripts/` or `Vendor/`.
+- **Review first.** Run the `review-pr` skill on the PR, unless that was just done in this conversation. Its security step comes first: follow **Contributor code: read it before running it** in `AGENTS.md`, and never build, test or launch their branch until you have read every changed line. If they've pushed since the review, read the new commits too.
 - **For a PR, note:**
   - the author's trailer, from `scripts/coauthor.sh <login>`;
   - the related issues;
   - anyone else who helped, such as testers or people who pointed to the idea. They go in the release notes.
 - **For another project's idea** (NoLive, Protectionless and similar):
   - Check the license before reusing any code. Prefer writing the idea yourself over copying.
+  - Read any code from the other project in full before running it, under the same rule.
   - If code is copied, keep its license notice.
   - Note the project's URL and the contributors whose work informed the change.
 
@@ -26,15 +27,22 @@ Credit matters a great deal here: the user once rewrote history after a release 
 - Create a new branch from an up-to-date `main`, named `adopt/<pr-number>-<short-slug>` (or `adopt/<project>-<slug>`). Each adoption gets its own branch, so it can be reviewed and shipped on its own.
 - If a release branch is open, also check that the work merges cleanly with it and still behaves correctly there. Report any conflicts instead of resolving them in the release branch.
 
-## 3. Bring it in and improve it
+## 3. Write it from scratch
 
-- Keep what the review found good. Change what it found wrong. Leave out what isn't worth keeping, such as unrelated reformatting or deleted doc comments.
+- **Write our own code.** Use the PR to understand the problem, the approach and the cases it handles. Don't cherry-pick, merge or apply their commits and rework them, and don't copy their code or comments. If something should be used as is, such as a translation or an image, ask the user first.
+- Keep the ideas the review found good. Solve what it found wrong. Leave out what isn't worth having.
+- If another agent implements it, give it a written plan with the problem, the approach, the review's findings and these rules, and have it start from a branch without their commits.
 - Follow `AGENTS.md` conventions and the `swiftui-pro` and `swift-concurrency` skills. Add tests where the change touches logic that is already tested.
 - Run `scripts/test-pacing.sh` and `./build.sh`, and quote the results.
 
 ## 4. Credit
 
-- **Every commit that uses their code or their idea** ends with the trailer from `scripts/coauthor.sh`. This applies even when you rewrote the code from their idea. For another project's idea, name and link the project in the commit body. Add a trailer only for people whose code you used.
+- **Every commit that uses their code or their idea** ends with the trailer from `scripts/coauthor.sh`. This applies even though you wrote the code yourself.
+- **The trailer gives them the lines of code too.** GitHub's contributor stats count a commit's full additions and deletions for each co-author once it's on `main`. (`git blame` still names only the commit's author.) So:
+  - keep changes unrelated to their work in separate commits without the trailer;
+  - check it before handing over: `git log --format='%h %an | %s | %(trailers:key=Co-authored-by,valueonly)' main..HEAD`;
+  - merge with a merge commit, so the trailers reach `main` unchanged.
+- For another project's idea, name and link the project in the commit body. Add a trailer only for people whose code you used.
 - **No AI or Claude attribution** anywhere.
 - **Open a PR from the adopt branch into `main`.** The body covers:
   - what was adopted from whom (`Adopts #<n> by @login`);

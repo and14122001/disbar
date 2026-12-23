@@ -27,6 +27,14 @@ struct MenuBarPacing {
         return true
     }
 
+    /// The last flip worked and macOS has since added a new icon. The backoff was for the old one coming
+    /// back by itself, so it doesn't hold up this one. A wait after a restart still applies.
+    mutating func iconReplaced(at now: TimeInterval) {
+        guard flips > 0 else { return }
+        flips = 0
+        flipAfter = min(flipAfter, now)
+    }
+
     mutating func flipped(at now: TimeInterval) {
         flipAfter = now + min(10 * pow(2, Double(flips)), 300)
         flips += 1

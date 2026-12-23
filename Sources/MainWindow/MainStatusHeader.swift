@@ -15,6 +15,13 @@ struct MainStatusHeader: View {
                 symbol: warning, color: .orange,
                 action: .init(title: "Check for Updates…") { UpdaterManager.shared.checkForUpdates() })
         }
+        if !ProtectionOverrideManager.isPrivateAPIAvailable {
+            // Early macOS 27.3 betas don't have it (#33). The indicator picker is off for the same reason.
+            return StatusHeader(title: "The Live Activity can't be hidden",
+                                message: "Disbar doesn't support this version of macOS. Updating macOS or Disbar may fix this.",
+                                symbol: warning, color: .orange,
+                                action: .init(title: "Check for Updates…") { UpdaterManager.shared.checkForUpdates() })
+        }
         let allowAccess = StatusHeader.Action(title: "Allow Access…", prominent: true) {
             model.allowAccess()
         }

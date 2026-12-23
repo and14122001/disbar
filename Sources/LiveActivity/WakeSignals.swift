@@ -9,15 +9,45 @@ final class WakeSignals: Sendable {
     private let lastUnregister = OSAllocatedUnfairLock(initialState: Date.distantPast)
     private let pending = OSAllocatedUnfairLock<DispatchSemaphore?>(initialState: nil)
     private let unregisterWaiter = OSAllocatedUnfairLock<DispatchSemaphore?>(initialState: nil)
+    private let icon = OSAllocatedUnfairLock(initialState: IconItem())
     private let streamReady = OSAllocatedUnfairLock(initialState: false)
+    private let lastStreamStop = OSAllocatedUnfairLock(initialState: Date.distantPast)
 
-    func observe(_ line: String) {
-        guard line.contains(" MenuBarAgent[") else { return }
+    /// MenuBarAgent's item for the fallback icon. Its log doesn't say whose item it creates, but
+    /// that's the icon's right after registering the icon's first scene. More scenes of the same icon follow.
+    private struct IconItem {
+        var scene: Substring?
+        var isExpected = false
+    }
+
+    /// The icon's UUID, which its scenes share: "status-items:<UUID>" and "status-items:<UUID>-Variant[…]".
+    private static func sceneID(in line: String) -> Substring? {
+        guard let range = line.range(of: "com.apple.appkit.status-items:") else { return nil }
+        return line[range.upperBound...].prefix(36)
+    }
+
+    /// Whether MenuBarAgent has drawn the icon and not dropped it since. It registers snapshot scenes for
+    /// an icon it draws, and none for one that was disallowed in time.
+    var isIconDrawn: Bool {
+        lastSnapshotRegistration.withLock { $0 } > lastUnregister.withLock { $0 }
+    }
+
+    /// True if the line says MenuBarAgent created the icon's item. That's when it reads whether the icon
+    /// is allowed, and from then on it obeys a change.
+    @discardableResult
+    func observe(_ line: String) -> Bool {
+        guard line.contains(" MenuBarAgent[") else { return false }
         let agent = line.contains("com.apple.accessibility.AXVisualSupportAgent")
             && line.contains("com.apple.appkit.status-items:")
         if agent, line.contains("Registered new scene:") {
             let now = Date()
             registration.withLock { $0 = now }
+            let scene = Self.sceneID(in: line)
+            icon.withLock { icon in
+                guard icon.scene != scene else { return }
+                icon.scene = scene
+                icon.isExpected = true
+            }
             if line.contains("Snapshot-") { lastSnapshotRegistration.withLock { $0 = now } }
         } else if agent, line.contains("Unregistering scene:") {
             lastUnregister.withLock { $0 = Date() }
@@ -25,12 +55,19 @@ final class WakeSignals: Sendable {
                 waiter?.signal()
                 waiter = nil
             }
+        } else if line.contains("Creating status item ") {
+            return icon.withLock { icon in
+                guard icon.isExpected else { return false }
+                icon.isExpected = false
+                return true
+            }
         } else if line.contains("Preferences: changed 'trackedApplications'") {
             pending.withLock { waiter in
                 waiter?.signal()
                 waiter = nil
             }
         }
+        return false
     }
 
     func registered(since wake: Date) -> Bool {
@@ -67,5 +104,14 @@ final class WakeSignals: Sendable {
     /// True once `log stream` has printed its header, so lines that follow won't be missed.
     var isStreamReady: Bool { streamReady.withLock { $0 } }
     func markStreamReady() { streamReady.withLock { $0 = true } }
-    func markStreamStopped() { streamReady.withLock { $0 = false } }
+    func markStreamStopped() {
+        lastStreamStop.withLock { $0 = Date() }
+        streamReady.withLock { $0 = false }
+    }
+
+    /// True if the stream is attached and hasn't stopped since `date`, not even to restart, so nothing
+    /// logged since then was missed.
+    func stayedAttached(since date: Date) -> Bool {
+        isStreamReady && lastStreamStop.withLock { $0 < date }
+    }
 }
