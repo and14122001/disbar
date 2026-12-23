@@ -1,23 +1,6 @@
 # Localization
 
-## Help translate Disbar
-
-You only need a spreadsheet app and a GitHub account.
-
-1. **Get the file.** Open [`translation-template.csv`](translation-template.csv) and click **Download raw file**. To fix or finish a language Disbar already has, fill in only the rows you want to change.
-2. **Fill in the Translation column** and leave the others as they are. A partly finished file is fine: blank rows change nothing, and text without a translation shows in English.
-3. **Save it as CSV.** In Excel, choose **CSV UTF-8**. In Numbers, choose **File › Export To › CSV**.
-4. **[Open a translation issue](https://github.com/stuible/disbar/issues/new?title=Translation%3A%20&body=%2A%2ALanguage%3A%2A%2A%0A%0A%2A%2AFile%3A%2A%2A%20drag%20your%20CSV%20file%20here.%20If%20GitHub%20won%27t%20take%20it%2C%20zip%20it%20first.%0A%0A%2A%2AChecked%3F%2A%2A%20Leave%20one%20of%20these%3A%0A-%20I%27ve%20read%20every%20translation%20in%20the%20file%2C%20and%20each%20one%20is%20correct%20and%20reads%20naturally.%0A-%20Some%20still%20need%20checking%3A%0A%0APartly%20finished%20translations%20are%20welcome.%0A)**, attach the file, and say whether you've read every translation and it's correct and reads naturally.
-
-A few things to keep:
-
-- **Placeholders** such as `%@` (a name) and `%lld` (a number). The Notes column says what each one is. If your language needs them in a different order, number them by their place in the English text: `%2$lld … %1$@`.
-- **Bold marks**, as in `**OK**`, and line breaks.
-- **Names from macOS**, such as **Privacy & Security**: use the exact words macOS shows in your language. Keep **Disbar** as it is.
-
-Sentences with a count have a row for each plural form: `one`, `few`, `many` and `other`. Fill in the ones [your language uses](https://www.unicode.org/cldr/charts/latest/supplemental/language_plural_rules.html), always including `other`, and add a row for `zero` or `two` if it needs them. Keep the number in every form.
-
-If you'd rather open a pull request, run `python3 scripts/translation.py import fr your-file.csv` with your language's code and commit `Localizable.xcstrings`, or edit that file in Xcode. Please also say in the pull request whether you've checked every translation.
+**Want to translate Disbar? See [Translating Disbar](translating.md).** This page is about how translations work in the code, and how to add one that someone has sent.
 
 ## How it works
 
