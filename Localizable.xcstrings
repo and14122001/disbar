@@ -56,7 +56,7 @@
         "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
-            "value": "保護覆寫指示器"
+            "value": "「覆蓋系統與 App 防護」指示器"
           }
         }
       }
@@ -156,7 +156,7 @@
         "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
-            "value": "目前正在使用保護覆寫"
+            "value": "目前正在使用「覆蓋系統與 App 防護」"
           }
         }
       }
@@ -526,7 +526,7 @@
         "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
-            "value": "App 使用保護覆寫時不顯示任何項目。建議選擇此設定。"
+            "value": "App 使用「覆蓋系統與 App 防護」時，不會顯示任何項目。建議選擇此設定。"
           }
         }
       }
@@ -536,7 +536,7 @@
         "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
-            "value": "App 使用保護覆寫後會出現在 Disbar 視窗中。開啟開關即可將該 App 設為受信任。"
+            "value": "App 使用「覆蓋系統與 App 防護」後，會出現在 Disbar 視窗中。開啟開關即可將該 App 設為受信任。"
           }
         }
       }
@@ -1026,7 +1026,7 @@
         "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
-            "value": "Disbar 會自動隱藏選單列圖示，但未啟用保護覆寫時，無法確認圖示是否已消失。"
+            "value": "Disbar 會自動隱藏選單列圖示，但未啟用「覆蓋系統與 App 防護」時，無法確認圖示是否已消失。"
           }
         }
       }
@@ -1326,7 +1326,7 @@
         "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
-            "value": "Disbar 已嘗試移除選單列圖示，但 macOS 始終未回報圖示已消失。請允許覆蓋系統與 App 防護，讓 Disbar 能直接檢查選單列。"
+            "value": "Disbar 已嘗試移除選單列圖示，但 macOS 始終未回報圖示已消失。請允許「覆蓋系統與 App 防護」，讓 Disbar 能直接檢查選單列。"
           }
         }
       }
@@ -1561,7 +1561,7 @@
         "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
-            "value": "目前正在使用保護覆寫 · 顯示即時動態"
+            "value": "目前正在使用「覆蓋系統與 App 防護」· 顯示即時動態"
           }
         }
       }
@@ -1571,7 +1571,7 @@
         "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
-            "value": "目前正在使用保護覆寫 · 顯示選單列圖示"
+            "value": "目前正在使用「覆蓋系統與 App 防護」· 顯示選單列圖示"
           }
         }
       }
@@ -1621,7 +1621,7 @@
         "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
-            "value": "保護覆寫選單列圖示"
+            "value": "「覆蓋系統與 App 防護」選單列圖示"
           }
         }
       }
@@ -1652,6 +1652,96 @@
           "stringUnit": {
             "state": "translated",
             "value": "當 App 使用「覆蓋系統與 App 防護」時，macOS 會顯示即時動態和選單列圖示。Disbar 會將它們隱藏，避免干擾。"
+          }
+        }
+      }
+    },
+    "Disbar doesn't support this version of macOS. Updating macOS or Disbar may fix this.": {
+      "localizations": {
+        "zh-Hant-TW": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此 macOS 版本不受 Disbar 支援。更新 macOS 或 Disbar 可能解決此問題。"
+          }
+        }
+      }
+    },
+    "Allow access to the menu bar settings so Disbar can update them.": {
+      "localizations": {
+        "zh-Hant-TW": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請允許存取選單列設定，讓 Disbar 更新設定。"
+          }
+        }
+      }
+    },
+    "Could not restore menu bar settings. Check Disbar’s access to its settings files.": {
+      "localizations": {
+        "zh-Hant-TW": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法還原選單列設定。請檢查 Disbar 的設定檔案存取權限。"
+          }
+        }
+      }
+    },
+    "Could not read Control Center preferences. Check Disbar’s access to its settings files.": {
+      "localizations": {
+        "zh-Hant-TW": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法讀取控制中心偏好設定。請檢查 Disbar 的設定檔案存取權限。"
+          }
+        }
+      }
+    },
+    "Could not parse trackedApplications.": {
+      "localizations": {
+        "zh-Hant-TW": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法解析 trackedApplications。"
+          }
+        }
+      }
+    },
+    "Could not update trackedApplications.": {
+      "localizations": {
+        "zh-Hant-TW": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法更新 trackedApplications。"
+          }
+        }
+      }
+    },
+    "Could not read AXVisualSupportAgent preferences.": {
+      "localizations": {
+        "zh-Hant-TW": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法讀取 AXVisualSupportAgent 偏好設定。"
+          }
+        }
+      }
+    },
+    "Could not write AXVisualSupportAgent preferences.": {
+      "localizations": {
+        "zh-Hant-TW": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法寫入 AXVisualSupportAgent 偏好設定。"
+          }
+        }
+      }
+    },
+    "Unknown menu visibility value.": {
+      "localizations": {
+        "zh-Hant-TW": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未知的選單列顯示狀態值。"
           }
         }
       }
