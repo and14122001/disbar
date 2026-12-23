@@ -1001,8 +1001,8 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "Disbar 不会修改这些文件中的其他任何内容，也不会上传任何数据。你随时可以在“系统设置 › 隐私与安全性”中撤销访问权限。"
+            "state" : "needs_review",
+            "value" : "Disbar 不会修改这些文件中的其他任何内容，也不会上传任何数据。你随时可以在“系统设置 › 隐私与安全”中撤销访问权限。"
           }
         }
       }
@@ -1029,6 +1029,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Disbar не поддерживает эту версию macOS. Попробуйте обновить macOS или Disbar."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Disbar 不支持此版本的 macOS。更新 macOS 或 Disbar 或许可以解决此问题。"
           }
         }
       }
@@ -1187,8 +1193,8 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "Disbar 将把保护覆盖的菜单栏图标和实时活动恢复为 macOS 默认状态，从登录项中移除自身，并将应用移至废纸篓。\n\n卸载后，你也可以前往“系统设置 › 隐私与安全性”移除 Disbar 的文件访问权限以及“系统与App保护覆盖”权限。"
+            "state" : "needs_review",
+            "value" : "Disbar 将把保护覆盖的菜单栏图标和实时活动恢复为 macOS 默认状态，从登录项中移除自身，并将应用移至废纸篓。\n\n卸载后，你也可以前往“系统设置 › 隐私与安全”移除 Disbar 的文件访问权限以及“系统与App保护覆盖”权限。"
           }
         }
       }
