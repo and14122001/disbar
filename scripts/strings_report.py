@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Reports what each language in a String Catalog is missing, and finds broken translations.
+"""Reports how far each language in a String Catalog is, and finds broken translations.
 
     strings_report.py Localizable.xcstrings     # exits 1 if a translation is broken
     strings_report.py --same old new            # exits 1 if the two catalogs differ
@@ -14,7 +14,7 @@ SPECIFIER = re.compile(r"%(?:(\d+)\$)?(?:(lld|d|@)|#@(\w+)@)")
 
 
 def arguments(text, substitutions=None):
-    """The arguments a string uses, as {position: type}."""
+    """The arguments a string uses, as {position: its types}. A position with two types can crash the app."""
     found, unnumbered = {}, 0
     for number, kind, name in SPECIFIER.findall(text.replace("%%", "")):
         details = (substitutions or {}).get(name, {})
@@ -26,8 +26,13 @@ def arguments(text, substitutions=None):
         if name:
             # A substitution such as %#@apps@ stands for the argument it names.
             kind = details.get("formatSpecifier", "undefined")
-        found[position] = "lld" if kind == "d" else kind
+        found.setdefault(position, set()).add("lld" if kind == "d" else kind)
     return found
+
+
+def stray(text):
+    """Whether a % is left over that isn't %% or a placeholder Disbar uses, such as %s."""
+    return "%" in SPECIFIER.sub("", text.replace("%%", ""))
 
 
 def units(node):
@@ -66,7 +71,7 @@ def problems(key, localization):
             yield "is empty"
             continue
         # Plural forms need their number too: in Russian, “one” is also used for 21.
-        if arguments(text, substitutions) != expected:
+        if arguments(text, substitutions) != expected or stray(text):
             yield f"has different placeholders: {text!r}"
         if text.count("**") != key.count("**"):
             yield f"has different **bold** marks: {text!r}"
@@ -79,7 +84,7 @@ def problems(key, localization):
             if not text.strip():
                 yield f"has an empty form for %#@{name}@"
             # %arg is the substitution's own number. Another placeholder in here can crash the app.
-            elif "%arg" not in text or SPECIFIER.search(text.replace("%%", "")):
+            elif "%arg" not in text or "%" in text.replace("%%", "").replace("%arg", ""):
                 yield f"needs %arg and no other placeholder in %#@{name}@: {text!r}"
 
 
@@ -96,23 +101,23 @@ def report(path):
         print(f"  no longer in the code: {key!r}")
 
     broken = False
-    for language in languages:
-        missing, unreviewed, bad = [], [], []
-        for key, entry in current.items():
-            localization = entry.get("localizations", {}).get(language)
-            if localization is None or "new" in states(localization):
-                missing.append(key)
-            if localization is None:
-                continue
-            # Text in any state is compiled into the app, so all of it has to work.
-            if "needs_review" in states(localization):
-                unreviewed.append(key)
-            bad += [f"{key!r} {problem}" for problem in problems(key, localization)]
-        print(f"\n{language}: {len(current) - len(missing)} of {len(current)} translated")
-        for title, items in (("missing", map(repr, missing)), ("needs review", map(repr, unreviewed)), ("BROKEN", bad)):
-            for item in items:
-                print(f"  {title}: {item}")
+    for language in [source, *languages]:
+        # Text in any state is compiled into the app, so all of it has to work, even “new”.
+        found = {k: v["localizations"][language] for k, v in current.items() if language in v.get("localizations", {})}
+        bad = [f"{key!r} {problem}" for key, text in found.items() for problem in problems(key, text)]
         broken = broken or bool(bad)
+        if language != source:
+            unfinished = [k for k, text in found.items() if "new" in states(text)]
+            unreviewed = [k for k, text in found.items() if "needs_review" in states(text) and k not in unfinished]
+            missing = [k for k in current if k not in found]
+            confirmed = len(found) - len(unfinished) - len(unreviewed)
+            print(f"\n{language}: {confirmed} of {len(current)} confirmed, {len(unreviewed)} to review, "
+                  f"{len(unfinished)} unfinished, {len(missing)} missing")
+            for title, keys in (("to review", unreviewed), ("unfinished", unfinished), ("missing", missing)):
+                for key in keys:
+                    print(f"  {title}: {key!r}")
+        for problem in bad:
+            print(f"  BROKEN {language}: {problem}")
     return 1 if broken else 0
 
 

@@ -41,6 +41,11 @@ class Problems(unittest.TestCase):
         self.broken(KEY, unit("%1$@ + %lld"), "placeholders")
         self.broken("Step %lld", unit("Шаг"), "placeholders")
         self.broken("Used %@", unit("Был %lld"), "placeholders")
+        self.broken("Off", unit("Aus %s"), "placeholders")
+        self.broken("Off", unit("Aus %"), "placeholders")
+        self.ok("Off", unit("100 %%"))
+        self.broken(KEY, unit("%1$@ %2$@ %2$lld"), "placeholders")
+        self.broken(KEY, unit("%1$@ %2$lld %2$@"), "placeholders")
         self.broken("Click **OK**", unit("Нажмите OK"), "bold")
 
     def test_plural_forms(self):
@@ -55,6 +60,7 @@ class Problems(unittest.TestCase):
         self.broken(KEY, substituted(one="одно приложение", other="%arg приложений"), "needs %arg")
         self.broken(KEY, substituted(few="", other="%arg"), "empty form")
         self.broken(KEY, substituted(other="%arg of %@"), "no other placeholder")
+        self.broken(KEY, substituted(other="%arg %s"), "no other placeholder")
         self.broken(KEY, substituted(few="%arg"), "without “other”")
         self.broken(KEY, substituted(spec="@", other="%arg"), "placeholders")
         self.broken(KEY, substituted(text="ещё %#@more@", other="%arg"), "placeholders")
@@ -65,16 +71,29 @@ class Problems(unittest.TestCase):
         localization["substitutions"]["more"]["variations"]["plural"]["few"] = unit("%arg", "needs_review")
         self.assertIn("needs_review", states(localization))
 
+    def run_report(self, strings):
+        with tempfile.NamedTemporaryFile("w", suffix=".xcstrings") as file:
+            json.dump({"sourceLanguage": "en", "strings": strings}, file)
+            file.flush()
+            with contextlib.redirect_stdout(io.StringIO()) as output:
+                return report(file.name), output.getvalue()
+
     def test_broken_new_text_fails_the_report(self):
         localization = substituted(few="", other="%arg")
         localization["substitutions"]["more"]["variations"]["plural"]["few"] = unit("", "new")
-        catalog = {"sourceLanguage": "en", "strings": {KEY: {"localizations": {"ru": localization}}}}
-        with tempfile.NamedTemporaryFile("w", suffix=".xcstrings") as file:
-            json.dump(catalog, file)
-            file.flush()
-            with contextlib.redirect_stdout(io.StringIO()) as output:
-                self.assertEqual(report(file.name), 1)
-        self.assertIn("missing", output.getvalue())
+        code, output = self.run_report({KEY: {"localizations": {"ru": localization}}})
+        self.assertEqual(code, 1)
+        self.assertIn("1 unfinished", output)
+
+    def test_broken_english_fails_the_report(self):
+        self.assertEqual(self.run_report({KEY: {"localizations": {"en": unit("%1$@ and more")}}})[0], 1)
+
+    def test_counts(self):
+        code, output = self.run_report({
+            "A": {"localizations": {"ru": unit("А")}}, "B": {"localizations": {"ru": unit("Б", "needs_review")}},
+            "C": {"localizations": {"ru": unit("В", "new")}}, "D": {}, "E": {"shouldTranslate": False}})
+        self.assertEqual(code, 0)
+        self.assertIn("ru: 1 of 4 confirmed, 1 to review, 1 unfinished, 1 missing", output)
 
 
 if __name__ == "__main__":
