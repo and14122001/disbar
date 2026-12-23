@@ -128,8 +128,19 @@ final class ControlCenterMenuBarHider {
             .appendingPathComponent("group.com.apple.controlcenter.plist")
     }
 
-    private init() {
-        let domain = Self.controlCenterDomainPath, target = targetBundleID
+    /// Control Center's allowlist. Tests use one of their own.
+    private let domainPath: String
+    /// Whether an app is using Protection Override with its Live Activity hidden, so there's an icon.
+    private let hasActiveClient: @Sendable () -> Bool
+    private let isAtLogin: () -> Bool
+
+    private init(domainPath: String = controlCenterDomainPath,
+                 hasActiveClient: @escaping @Sendable () -> Bool = { ProtectionOverrideManager.hasRecentlyUsedHiddenClient() },
+                 isAtLogin: @escaping () -> Bool = { ProcessInfo.processInfo.systemUptime < 300 }) {
+        self.domainPath = domainPath
+        self.hasActiveClient = hasActiveClient
+        self.isAtLogin = isAtLogin
+        let domain = domainPath, target = targetBundleID
         interceptor = IconInterceptor(prepareDisallow: {
             ControlCenterAllowlist.prepareDisallow(domainPath: domain, targetBundleID: target)
         }) { allowed in
@@ -281,7 +292,7 @@ final class ControlCenterMenuBarHider {
         isApplied = false
         iconCurrentlyVisible = false
         statusError = nil
-        let domain = Self.controlCenterDomainPath
+        let domain = domainPath
         let target = targetBundleID
         let key = statusItemKey
         let signals = logWatcher?.signals
@@ -443,7 +454,7 @@ final class ControlCenterMenuBarHider {
         guard !isApplying, forceRestart || !isFlipping else { return }
         isApplying = true
 
-        let domain = Self.controlCenterDomainPath
+        let domain = domainPath
         let target = targetBundleID
         let key = statusItemKey
         let canRestart = !restartPending && (forceRestart ||
@@ -772,7 +783,7 @@ final class ControlCenterMenuBarHider {
             limit: Self.flipsBeforeRestart) else { return }
 
         isFlipping = true
-        let domain = Self.controlCenterDomainPath
+        let domain = domainPath
         let target = targetBundleID
         let inLaunchWindow = Date() < launchWindowEnds
         let firstLoginFlip = !manual && inLaunchWindow && lastFlipAttempt == .distantPast
@@ -980,15 +991,40 @@ final class ControlCenterMenuBarHider {
         trigger == .launch || trigger == .wake || trigger == .agentRestart
     }
 
+    /// Why a fallback flip thinks there's an icon to remove.
+    private enum IconEvidence {
+        case none
+        /// Disbar just started at login. An icon from before the log attached may be showing, or not.
+        case loginGuess
+        case expected
+    }
+
     /// Whether to flip when nothing in the log has shown the icon yet. Lifecycle triggers need an app
-    /// that's using Protection Override right now, except at login, where macOS records that app
-    /// up to ~10 s late.
-    private nonisolated static func fallbackExpectsIcon(trigger: BlindFlipTrigger, manual: Bool, sawLogSignal: Bool,
-                                                        episodeActive: Bool, hasActiveClient: Bool,
-                                                        atLogin: Bool) -> Bool {
-        if manual || sawLogSignal || hasActiveClient { return true }
-        if isLifecycleTrigger(trigger) { return trigger == .launch && atLogin }
-        return episodeActive
+    /// that's using Protection Override right now. At login macOS records that app up to ~10 s late, so
+    /// Disbar flips once without it.
+    private nonisolated static func fallbackEvidence(trigger: BlindFlipTrigger, manual: Bool, sawLogSignal: Bool,
+                                                     episodeActive: Bool, hasActiveClient: Bool,
+                                                     mayGuess: Bool) -> IconEvidence {
+        if manual || sawLogSignal || hasActiveClient { return .expected }
+        if isLifecycleTrigger(trigger) { return trigger == .launch && mayGuess ? .loginGuess : .none }
+        return episodeActive ? .expected : .none
+    }
+
+    /// At login Disbar flips once without knowing whether there's an icon.
+    private var hasGuessedAtLogin = false
+
+    /// The guess removed nothing. If macOS has recorded an app by now, there was an icon after all, unless
+    /// a flip has dealt with one since: flipping again would show it. True if it asked for a flip.
+    @discardableResult
+    private func recheckAfterLoginGuess(delay: Duration = .seconds(10)) -> Task<Bool, Never> {
+        Task { @MainActor [weak self, currentSession, lastFlipAttempt] in
+            try? await Task.sleep(for: delay)
+            while self?.isFlipping == true { try? await Task.sleep(for: .milliseconds(250)) }
+            guard let self, self.currentSession == currentSession,
+                  self.lastFlipAttempt == lastFlipAttempt else { return false }
+            self.scheduleBlindFlip(.launch)
+            return true
+        }
     }
 
     /// MenuBarAgent log messages Disbar relies on. A macOS update can change their wording, so each
@@ -1082,7 +1118,6 @@ final class ControlCenterMenuBarHider {
             let trigger = blindFlipPending
             blindFlipPending = nil
             guard trigger == .logSignal else { return }
-            interceptor.iconShown()
             Task { @MainActor [weak self, currentSession] in
                 // Once it's caught, check whether it was drawn. A busy MenuBarAgent can take a while.
                 for delay in [1.0, 5] {
@@ -1120,7 +1155,7 @@ final class ControlCenterMenuBarHider {
         flipSettling = true
         flipSawLogSignal = false
 
-        let domain = Self.controlCenterDomainPath
+        let domain = domainPath
         let target = targetBundleID
         let inLaunchWindow = Date() < launchWindowEnds
         let episodeActive = Self.episodeActive
@@ -1128,8 +1163,9 @@ final class ControlCenterMenuBarHider {
         let signals = logWatcher?.signals
         let settle = trigger.settle(manual: manual)
         let startedSession = currentSession
+        let mayGuess = !hasGuessedAtLogin && isAtLogin()
 
-        Task { @MainActor [weak self] in
+        Task { @MainActor [weak self, hasActiveClient] in
             // Settle, and give `log stream` a moment to attach so it can't miss what the flip causes.
             let began = ProcessInfo.processInfo.systemUptime
             while true {
@@ -1148,10 +1184,9 @@ final class ControlCenterMenuBarHider {
 
             self.workQueue.async { [weak self, interceptor] in
                 let cancelled: () -> Bool = { self?.currentSession != startedSession }
-                let hasActiveClient = ProtectionOverrideManager.hasRecentlyUsedHiddenClient()
-                let expectedUpFront = Self.fallbackExpectsIcon(
+                let evidence = Self.fallbackEvidence(
                     trigger: trigger, manual: manual, sawLogSignal: sawLogSignal, episodeActive: episodeActive,
-                    hasActiveClient: hasActiveClient, atLogin: ProcessInfo.processInfo.systemUptime < 300)
+                    hasActiveClient: hasActiveClient(), mayGuess: mayGuess)
                 var outcome = FallbackOutcome.noIcon
                 var caught = false
                 // It can get ready for the next icon while this settles. A flip would call that off.
@@ -1160,7 +1195,7 @@ final class ControlCenterMenuBarHider {
 
                 if cancelled() {
                     outcome = .cancelled
-                } else if !expectedUpFront {
+                } else if evidence == .none {
                     // Nothing is using a hidden Live Activity, so there's no icon to remove.
                     Self.log.debug("Fallback flip skipped: no icon expected")
                 } else if isWaiting {
@@ -1178,9 +1213,11 @@ final class ControlCenterMenuBarHider {
                                                            signals: signals) {
                     disallowedAt = flip.disallowedAt
                     if flip.removed && flip.sawSnapshot { LogProof.snapshot.note() }
+                    // A guess that removed nothing isn't a failure, unless an app was recorded meanwhile.
+                    let iconExpected = evidence == .expected || flip.sawSnapshot || hasActiveClient()
                     outcome = Self.fallbackOutcome(
                         removed: flip.removed, streamAttached: flip.streamAttached,
-                        iconExpected: expectedUpFront || flip.sawSnapshot, unregisterProven: LogProof.unregister.isProven)
+                        iconExpected: iconExpected, unregisterProven: LogProof.unregister.isProven)
                 } else {
                     outcome = .cancelled
                 }
@@ -1234,6 +1271,10 @@ final class ControlCenterMenuBarHider {
                         if !manual { self.pacing.flipped(at: self.uptime) }
                     case .noIcon, .cancelled:
                         break
+                    }
+                    if evidence == .loginGuess, !isWaiting {
+                        self.hasGuessedAtLogin = true
+                        if outcome == .noIcon || outcome == .unknown { self.recheckAfterLoginGuess() }
                     }
                     // Something new showed up while this flip ran.
                     if self.blindFlipPending != nil { self.removeIconIfVisible(manual: false) }

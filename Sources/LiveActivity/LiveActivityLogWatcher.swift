@@ -112,6 +112,8 @@ final class LiveActivityLogWatcher {
                 if let pid = Self.connectedAgent(in: line) {
                     Task { @MainActor in onConnection(pid) }
                 } else if let event = Self.classify(line: line) {
+                    // In the order they were logged. Main can get to one after a later one.
+                    if case .menuExtraShown = event { interceptor.iconShown() }
                     if case .statusItemRegistered = event { interceptor.iconRegistered() }
                     switch event {
                     case .menuExtraRemoved:

@@ -306,6 +306,7 @@ func testInterceptor() {
         await ControlCenterMenuBarHider.testRestore()
         ControlCenterMenuBarHider.testInterruptedFlips()
         ControlCenterMenuBarHider.testLoggedFlips()
+        await ControlCenterMenuBarHider.testFallbackFlips()
         #endif
         let old = Process()
         old.executableURL = URL(fileURLWithPath: "/bin/sleep")
@@ -427,21 +428,21 @@ extension ControlCenterMenuBarHider {
         // Until an unregister has been seen on this macOS, a miss isn't a failure (log wording unproven).
         precondition(fallbackOutcome(removed: false, streamAttached: true, iconExpected: true, unregisterProven: false) == .unknown)
 
-        // Launch, wake and agent restarts flip only with an app using Protection Override (or at login).
-        for trigger in [BlindFlipTrigger.wake, .agentRestart, .launch] {
-            precondition(!fallbackExpectsIcon(trigger: trigger, manual: false, sawLogSignal: false,
-                                              episodeActive: true, hasActiveClient: false, atLogin: false))
-            precondition(fallbackExpectsIcon(trigger: trigger, manual: false, sawLogSignal: false,
-                                             episodeActive: false, hasActiveClient: true, atLogin: false))
+        // Launch, wake and agent restarts flip only with an app using Protection Override (or as a guess at login).
+        func evidence(_ trigger: BlindFlipTrigger, sawLogSignal: Bool = false, episodeActive: Bool = false,
+                      hasActiveClient: Bool = false, mayGuess: Bool = false) -> IconEvidence {
+            fallbackEvidence(trigger: trigger, manual: false, sawLogSignal: sawLogSignal, episodeActive: episodeActive,
+                             hasActiveClient: hasActiveClient, mayGuess: mayGuess)
         }
-        precondition(fallbackExpectsIcon(trigger: .launch, manual: false, sawLogSignal: false,
-                                         episodeActive: false, hasActiveClient: false, atLogin: true))
-        precondition(!fallbackExpectsIcon(trigger: .wake, manual: false, sawLogSignal: false,
-                                          episodeActive: false, hasActiveClient: false, atLogin: true))
-        precondition(fallbackExpectsIcon(trigger: .expected, manual: false, sawLogSignal: false,
-                                         episodeActive: true, hasActiveClient: false, atLogin: false))
-        precondition(fallbackExpectsIcon(trigger: .wake, manual: false, sawLogSignal: true,
-                                         episodeActive: false, hasActiveClient: false, atLogin: false))
+        for trigger in [BlindFlipTrigger.wake, .agentRestart, .launch] {
+            precondition(evidence(trigger, episodeActive: true) == .none)
+            precondition(evidence(trigger, hasActiveClient: true) == .expected)
+        }
+        precondition(evidence(.launch, mayGuess: true) == .loginGuess)
+        precondition(evidence(.launch, hasActiveClient: true, mayGuess: true) == .expected)
+        precondition(evidence(.wake, mayGuess: true) == .none)
+        precondition(evidence(.expected, episodeActive: true) == .expected)
+        precondition(evidence(.wake, sawLogSignal: true) == .expected)
 
         budget.withLock { $0 = RestartBudget() }
         // Failed flip in the launch window: one failure is enough to restart MenuBarAgent, even without AX.
@@ -937,6 +938,101 @@ extension ControlCenterMenuBarHider {
         hider.blindFlipPending = nil
         precondition(hider.blindFlipTriggers.isEmpty)
         print("PASS: a removal covers only the icon reported before it")
+    }
+
+    /// Whole flips without Protection Override, on an allowlist of their own.
+    @MainActor static func testFallbackFlips() async {
+        let base = "org.disbar.fixture.\(getpid()).fallback"
+        let target = "com.apple.accessibility.AXVisualSupportAgent"
+        let names = ["waiting", "guess", "late", "shown"].map { "\(base).\($0)" }
+        let defaults = UserDefaults.standard
+        defer {
+            for name in names + [ProcessInfo.processInfo.processName] { defaults.removePersistentDomain(forName: name) }
+            budget.withLock { $0 = RestartBudget() }
+        }
+        func domain(_ name: String) -> String { NSHomeDirectory() + "/Library/Preferences/" + name }
+        /// A hider that isn't running, so nothing it does can restart MenuBarAgent.
+        func makeHider(_ name: String, hasActiveClient: @escaping @Sendable () -> Bool) -> ControlCenterMenuBarHider {
+            CFPreferencesSetValue("trackedApplications" as CFString,
+                                  try! PropertyListSerialization.data(fromPropertyList: [Any](), format: .binary, options: 0) as CFData,
+                                  domain(name) as CFString, kCFPreferencesCurrentUser, kCFPreferencesAnyHost)
+            precondition(ControlCenterAllowlist.writeTrackedEntry(domainPath: domain(name), targetBundleID: target, allowed: false))
+            let hider = ControlCenterMenuBarHider(domainPath: domain(name), hasActiveClient: hasActiveClient, isAtLogin: { true })
+            let watcher = LiveActivityLogWatcher(interceptor: hider.interceptor, onConnection: { _ in }) { _ in }
+            watcher.signals.markStreamReady()
+            hider.logWatcher = watcher
+            return hider
+        }
+        func finish(_ hider: ControlCenterMenuBarHider) async {
+            for _ in 0..<300 where hider.isFlipping { try? await Task.sleep(for: .milliseconds(100)) }
+            precondition(!hider.isFlipping, "the flip never ended")
+        }
+        budget.withLock { $0 = RestartBudget() }
+        LogProof.unregister.note()
+        defaults.removeObject(forKey: LogProof.preferenceChange.rawValue)
+
+        // The old icon goes away while a flip waits to start: the flip leaves the entry allowed, so the
+        // next icon can still be caught.
+        let waiting = makeHider(names[0]) { true }
+        waiting.interceptor.start()
+        waiting.blindFlipPending = .launch
+        waiting.removeIconViaLogFallback(manual: false)
+        precondition(waiting.isFlipping && waiting.flipSettling)
+        // Meanwhile Disbar starts without an app using Protection Override, so there's no icon.
+        let guess = makeHider(names[1]) { false }
+        guess.blindFlipPending = .launch
+        guess.removeIconViaLogFallback(manual: false)
+        // And here the old icon goes away and a new one is shown before Disbar is ready for it. The log
+        // never says MenuBarAgent registered that one.
+        let shown = makeHider(names[3]) { true }
+        shown.interceptor.start()
+        shown.blindFlipPending = .launch
+        shown.removeIconViaLogFallback(manual: false)
+        shown.interceptor.iconRemoved()
+        shown.interceptor.iconShown()
+        shown.flipSawLogSignal = true
+        waiting.interceptor.arm { true }
+        await finish(waiting)
+        waiting.interceptor.finishWrites()
+        precondition(waiting.interceptor.isArmed, "a flip called off waiting for the next icon")
+        precondition(ControlCenterAllowlist.isAllowed(domainPath: domain(names[0]), targetBundleID: target) == true)
+        precondition(waiting.consecutiveFlipFailures == 0 && !waiting.hasGuessedAtLogin)
+        waiting.interceptor.stop()
+        await finish(shown)
+        for _ in 0..<50 where shown.interceptor.isArmed { try? await Task.sleep(for: .milliseconds(100)) }
+        shown.interceptor.finishWrites()
+        precondition(!shown.interceptor.isArmed, "an icon that was shown while a flip settled stayed allowed")
+        precondition(ControlCenterAllowlist.isAllowed(domainPath: domain(names[3]), targetBundleID: target) == false)
+        shown.interceptor.stop()
+        print("PASS: a flip that was waiting to start doesn't call off catching the next icon, or leave it showing")
+
+        await finish(guess)
+        precondition(guess.lastBlindFlipFinished != .distantPast && guess.hasGuessedAtLogin, "it guesses once")
+        precondition(guess.consecutiveFlipFailures == 0 && !episodeActive, "a wrong guess counted as a failure")
+        precondition(ControlCenterAllowlist.isAllowed(domainPath: domain(names[1]), targetBundleID: target) == false)
+
+        // The guess is checked again later, but not once a flip has dealt with an icon or Disbar stopped.
+        let quick = Duration.milliseconds(50)
+        let asksAgain = await guess.recheckAfterLoginGuess(delay: quick).value
+        guess.isFlipping = true
+        let afterRemoval = guess.recheckAfterLoginGuess(delay: quick)
+        try? await Task.sleep(for: .milliseconds(400))
+        guess.lastFlipAttempt = Date()
+        guess.isFlipping = false
+        let asksAfterRemoval = await afterRemoval.value
+        let afterStop = guess.recheckAfterLoginGuess(delay: quick)
+        guess.bumpSession()
+        let asksAfterStop = await afterStop.value
+        precondition(asksAgain && !asksAfterRemoval && !asksAfterStop)
+
+        // macOS recorded the app during the flip, so there was an icon and it's still showing.
+        let asked = OSAllocatedUnfairLock(initialState: 0)
+        let late = makeHider(names[2]) { asked.withLock { $0 += 1; return $0 > 1 } }
+        late.blindFlipPending = .launch
+        late.removeIconViaLogFallback(manual: false)
+        await finish(late)
+        precondition(late.consecutiveFlipFailures == 1 && episodeActive)
+        print("PASS: guessing at login that there's an icon isn't a failure when nothing uses Protection Override")
     }
 }
 
