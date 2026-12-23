@@ -72,6 +72,19 @@ Replies on issues and PRs go out under the maintainer's account, so write them i
 - Don't promise dates. Never say an update "arrives automatically".
 
 
+## Translations
+
+A translation is verified when its contributor says, in the issue or PR, that they have read every translated string and each one is correct and reads naturally. Having written it, screenshots, passing tests or an agent's review don't count.
+
+1. **Find what's missing.** Compare the translation with the strings in the current `main`, not with the version it was written for.
+2. **Ask every translation contributor** for whichever of these they haven't already given:
+   - confirmation that they have checked every string;
+   - the missing translations. List the exact English strings and explain placeholders such as `%@` and `%lld`.
+3. **Label it.** Add `translation verified` to the issue or PR once they confirm. It covers the strings there at that point.
+4. **Keep it true.** If a string there is added or changed later, by anyone, remove the label until the contributor confirms the new wording.
+
+The same applies to translated docs, such as a README.
+
 ## Releases
 
 The release process (preparing the branch, notes and credits, publishing and verifying) is in [`docs/releasing.md`](docs/releasing.md). Read it before any release work.
