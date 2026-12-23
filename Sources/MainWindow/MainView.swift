@@ -18,12 +18,12 @@ struct MainView: View {
                 }
             }
             .formStyle(.grouped)
-            // As tall as its content, up to 670 pt. Past that it scrolls.
-            .frame(maxHeight: 670)
-            .fixedSize(horizontal: false, vertical: true)
             MainFooter(model: model)
         }
         .frame(width: 500)
+        // Like System Settings: the Form fills the window and scrolls, and the window can be made taller.
+        // It opens at its minimum, which has room for everything but the Trusted Apps list.
+        .frame(minHeight: 568, maxHeight: .infinity)
         .task { await model.monitor() }
     }
 }

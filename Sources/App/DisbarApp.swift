@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Disbar's one window and its menus. macOS sizes the window to its content and places it.
+/// Disbar's one window and its menus. Each screen limits the window's size, and macOS places it.
 struct DisbarApp: App {
     @NSApplicationDelegateAdaptor private var appDelegate: AppDelegate
     @Environment(\.openWindow) private var openWindow
