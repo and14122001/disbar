@@ -114,7 +114,7 @@ Use `--background` only when Disbar isn't already running. If it is, this comman
 
 ## Help Translate Disbar
 
-To add your language, or improve one Disbar already has, fill in a spreadsheet and attach it to an issue. You don't need Xcode or Git. **[How to translate Disbar](docs/translating.md)**
+Add your language, or improve one Disbar already has, with a pull request. All the text is in one file, and you don't need Xcode. **[How to translate Disbar](docs/translating.md)**
 
 ## Building from Source (Developers)
 
