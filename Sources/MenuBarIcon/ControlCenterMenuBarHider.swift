@@ -75,11 +75,19 @@ final class ControlCenterMenuBarHider {
         case cancelled
     }
 
-    private var blindFlipPending: BlindFlipTrigger?
+    /// Every reason for the next flip, so dropping one can't lose another that arrived with it.
+    private var blindFlipTriggers: Set<BlindFlipTrigger> = []
+    /// The most specific reason for the next flip.
+    private var blindFlipPending: BlindFlipTrigger? {
+        get { blindFlipTriggers.max() }
+        set { blindFlipTriggers = newValue.map { [$0] } ?? [] }
+    }
     private var blindFlipWork: DispatchWorkItem?
     /// A flip is waiting for MenuBarAgent to settle: new triggers are covered by it.
     private var flipSettling = false
     private var flipSawLogSignal = false
+    /// When the log last reported the icon as a reason to flip.
+    private var lastLogSignal: Date = .distantPast
     private var lastBlindFlipFinished: Date = .distantPast
     /// When Disbar last changed the preferences on disk, which can itself make MenuBarAgent drop the icon.
     private var lastPrefApply: Date = .distantPast
@@ -866,12 +874,13 @@ final class ControlCenterMenuBarHider {
     /// specific reason.
     private func scheduleBlindFlip(_ trigger: BlindFlipTrigger) {
         guard isRunning, hidesIcon, !AXIsProcessTrusted() else { return }
+        if trigger == .logSignal { lastLogSignal = Date() }
         if flipSettling {
             // The flip that is waiting to start will happen after this event anyway.
             if trigger == .logSignal { flipSawLogSignal = true }
             return
         }
-        blindFlipPending = max(blindFlipPending ?? trigger, trigger)
+        blindFlipTriggers.insert(trigger)
         blindFlipWork?.cancel()
         // A registration arrives as a burst of scenes. Let it finish.
         let work = DispatchWorkItem { [weak self] in self?.removeIconIfVisible(manual: false) }
@@ -927,8 +936,71 @@ final class ControlCenterMenuBarHider {
         }
     }
 
-    private nonisolated static func confirmTimeout(streamAttached: Bool, preferenceChangeProven: Bool) -> TimeInterval {
-        streamAttached && preferenceChangeProven ? busyConfirmTimeout : blindConfirmTimeout
+    /// Allowing an entry that's already allowed changes nothing, so there's no message to wait for.
+    private nonisolated static func confirmTimeout(streamAttached: Bool, preferenceChangeProven: Bool,
+                                                   alreadyAllowed: Bool) -> TimeInterval {
+        streamAttached && preferenceChangeProven && !alreadyAllowed ? busyConfirmTimeout : blindConfirmTimeout
+    }
+
+    /// A flip removed the icon. If the log reported that icon while the flip ran, flipping again for it
+    /// would only show it again. Other triggers stay: they can mean an icon that's still to come.
+    private func dropRemovedLogSignal(disallowedAt: Date) {
+        if lastLogSignal < disallowedAt { blindFlipTriggers.remove(.logSignal) }
+    }
+
+    /// What MenuBarAgent's log said about a flip.
+    private struct LoggedFlip {
+        var confirmed = false
+        /// MenuBarAgent unregistered the icon's scenes after the entry was disallowed.
+        var removed = false
+        /// The log was attached throughout, so a missing line means it wasn't logged.
+        var streamAttached = false
+        /// The entry was allowed again, which registered snapshot scenes for an icon.
+        var sawSnapshot = false
+        var disallowedAt = Date.distantPast
+    }
+
+    /// Flips the entry, waiting for MenuBarAgent to log that it noticed and then that it dropped the
+    /// icon. Nil if Disbar stopped meanwhile.
+    private nonisolated func flipWatchingLog(session started: Int, domain: String, target: String,
+                                             signals: WakeSignals?) -> LoggedFlip? {
+        let cancelled: () -> Bool = { self.currentSession != started }
+        var flip = LoggedFlip()
+        let start = Date()
+        let attachedAtStart = signals?.isStreamReady == true
+        let timeout = Self.confirmTimeout(
+            streamAttached: attachedAtStart, preferenceChangeProven: LogProof.preferenceChange.isProven,
+            alreadyAllowed: ControlCenterAllowlist.isAllowed(domainPath: domain, targetBundleID: target) == true)
+        // Without a log nothing signals this, so the flip waits out the short timeout.
+        let preferenceChanged = signals?.arm() ?? DispatchSemaphore(value: 0)
+        var unregistered: DispatchSemaphore?
+        let flipped = flipEntry(session: started, domain: domain, target: target, confirm: {
+            flip.confirmed = Self.waitForConfirmation(preferenceChanged, timeout: timeout,
+                                                      isAttached: { signals?.isStreamReady == true },
+                                                      cancelled: cancelled)
+        }, beforeDisallow: {
+            unregistered = signals?.armUnregister()
+            flip.disallowedAt = Date()
+        })
+        if flip.confirmed { LogProof.preferenceChange.note() }
+        guard flipped else { return nil }
+
+        let deadline = Date().addingTimeInterval(3)
+        while Date() < deadline, !cancelled() {
+            if let unregistered {
+                flip.removed = unregistered.wait(timeout: .now() + 0.25) == .success
+            } else {
+                Thread.sleep(forTimeInterval: 0.25)
+            }
+            if flip.removed || signals?.unregistered(since: flip.disallowedAt) == true {
+                flip.removed = true
+                break
+            }
+        }
+        guard !cancelled() else { return nil }
+        flip.streamAttached = attachedAtStart && signals?.stayedAttached(since: start) == true
+        flip.sawSnapshot = signals?.snapshotRegistered(since: start) == true
+        return flip
     }
 
     /// The same live allowed -> disallowed flip as with Protection Override, but confirmed by
@@ -986,12 +1058,12 @@ final class ControlCenterMenuBarHider {
 
             self.workQueue.async { [weak self] in
                 let cancelled: () -> Bool = { self?.currentSession != startedSession }
-                let streamAttached = signals?.isStreamReady == true
                 let hasActiveClient = ProtectionOverrideManager.hasRecentlyUsedHiddenClient()
                 let expectedUpFront = Self.fallbackExpectsIcon(
                     trigger: trigger, manual: manual, sawLogSignal: sawLogSignal, episodeActive: episodeActive,
                     hasActiveClient: hasActiveClient, atLogin: ProcessInfo.processInfo.systemUptime < 300)
                 var outcome = FallbackOutcome.noIcon
+                var disallowedAt = Date.distantPast
 
                 if cancelled() {
                     outcome = .cancelled
@@ -1002,45 +1074,14 @@ final class ControlCenterMenuBarHider {
                           signals?.unregistered(since: appliedAt) == true {
                     // Writing the preference already made MenuBarAgent drop the icon.
                     outcome = .removed
+                } else if let flip = self?.flipWatchingLog(session: startedSession, domain: domain, target: target,
+                                                           signals: signals) {
+                    disallowedAt = flip.disallowedAt
+                    outcome = Self.fallbackOutcome(
+                        removed: flip.removed, streamAttached: flip.streamAttached,
+                        iconExpected: expectedUpFront || flip.sawSnapshot, unregisterProven: LogProof.unregister.isProven)
                 } else {
-                    let flipStart = Date()
-                    // Without a log nothing signals this, so the flip waits out the short timeout.
-                    let preferenceChanged = signals?.arm() ?? DispatchSemaphore(value: 0)
-                    let timeout = Self.confirmTimeout(streamAttached: streamAttached,
-                                                      preferenceChangeProven: LogProof.preferenceChange.isProven)
-                    var confirmed = false
-                    var unregistered: DispatchSemaphore?
-                    var disallowedAt = flipStart
-                    let flipped = self?.flipEntry(session: startedSession, domain: domain, target: target, confirm: {
-                        confirmed = Self.waitForConfirmation(preferenceChanged, timeout: timeout,
-                                                             isAttached: { signals?.isStreamReady == true },
-                                                             cancelled: cancelled)
-                    }, beforeDisallow: {
-                        unregistered = signals?.armUnregister()
-                        disallowedAt = Date()
-                    }) ?? false
-                    if confirmed { LogProof.preferenceChange.note() }
-                    if !flipped || cancelled() {
-                        outcome = .cancelled
-                    } else {
-                        var removed = false
-                        let deadline = Date().addingTimeInterval(3)
-                        while Date() < deadline, !cancelled() {
-                            if let unregistered {
-                                removed = unregistered.wait(timeout: .now() + 0.25) == .success
-                            } else {
-                                Thread.sleep(forTimeInterval: 0.25)
-                            }
-                            if removed || signals?.unregistered(since: disallowedAt) == true {
-                                removed = true
-                                break
-                            }
-                        }
-                        let sawSnapshot = signals?.snapshotRegistered(since: flipStart) == true
-                        outcome = cancelled() ? .cancelled : Self.fallbackOutcome(
-                            removed: removed, streamAttached: streamAttached,
-                            iconExpected: expectedUpFront || sawSnapshot, unregisterProven: LogProof.unregister.isProven)
-                    }
+                    outcome = .cancelled
                 }
 
                 switch outcome {
@@ -1061,7 +1102,7 @@ final class ControlCenterMenuBarHider {
                     break
                 }
 
-                Task { @MainActor [weak self] in
+                Task { @MainActor [weak self, outcome, disallowedAt] in
                     guard let self else { return }
                     self.isFlipping = false
                     self.lastBlindFlipFinished = Date()
@@ -1071,6 +1112,7 @@ final class ControlCenterMenuBarHider {
                         self.lastFlipAttempt = Date()
                         self.consecutiveFlipFailures = 0
                         self.flipCooldownRounds = 0
+                        self.dropRemovedLogSignal(disallowedAt: disallowedAt)
                     case .failed:
                         if !manual { self.pacing.flipped(at: self.uptime) }
                         self.lastFlipAttempt = Date()

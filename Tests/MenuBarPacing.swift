@@ -87,6 +87,7 @@ extension ControlCenterMenuBarHider {
         await testEarlyClientDetection()
         await ControlCenterMenuBarHider.testRestore()
         ControlCenterMenuBarHider.testInterruptedFlips()
+        ControlCenterMenuBarHider.testLoggedFlips()
         #endif
         let old = Process()
         old.executableURL = URL(fileURLWithPath: "/bin/sleep")
@@ -172,8 +173,14 @@ func testFallbackLogSignals() {
     precondition(!signals.isStreamReady)
     signals.markStreamReady()
     precondition(signals.isStreamReady)
+    precondition(signals.stayedAttached(since: Date()))
+    let attached = Date()
     signals.markStreamStopped()
-    precondition(!signals.isStreamReady)
+    precondition(!signals.isStreamReady && !signals.stayedAttached(since: attached))
+    // A stream that restarted may have missed lines.
+    signals.markStreamReady()
+    precondition(signals.isStreamReady && !signals.stayedAttached(since: attached))
+    precondition(signals.stayedAttached(since: Date().addingTimeInterval(1)))
     print("PASS: only the fallback icon's status-item scenes count, and the log stream's readiness is tracked")
 }
 
@@ -432,9 +439,10 @@ extension ControlCenterMenuBarHider {
         }
 
         // The long wait needs an attached log whose wording is proven on this macOS version.
-        precondition(confirmTimeout(streamAttached: true, preferenceChangeProven: true) == 10)
-        precondition(confirmTimeout(streamAttached: true, preferenceChangeProven: false) == 1.5)
-        precondition(confirmTimeout(streamAttached: false, preferenceChangeProven: true) == 1.5)
+        precondition(confirmTimeout(streamAttached: true, preferenceChangeProven: true, alreadyAllowed: false) == 10)
+        precondition(confirmTimeout(streamAttached: true, preferenceChangeProven: false, alreadyAllowed: false) == 1.5)
+        precondition(confirmTimeout(streamAttached: false, preferenceChangeProven: true, alreadyAllowed: false) == 1.5)
+        precondition(confirmTimeout(streamAttached: true, preferenceChangeProven: true, alreadyAllowed: true) == 1.5)
         precondition(!LogProof.preferenceChange.isProven)
         LogProof.preferenceChange.note()
         precondition(LogProof.preferenceChange.isProven && !LogProof.unregister.isProven)
@@ -468,14 +476,16 @@ extension ControlCenterMenuBarHider {
 
         let hider = ControlCenterMenuBarHider()
         /// Starts a flip on the work queue and returns once the entry is allowed.
+        let confirmed = OSAllocatedUnfairLock<Bool?>(initialState: nil)
         func beginFlip(confirmedBy changed: DispatchSemaphore = DispatchSemaphore(value: 0)) {
             let started = hider.currentSession
             let waiting = DispatchSemaphore(value: 0)
             hider.workQueue.async {
                 _ = hider.flipEntry(session: started, domain: domain, target: target, confirm: {
                     waiting.signal()
-                    _ = waitForConfirmation(changed, timeout: 10, isAttached: { true },
-                                            cancelled: { hider.currentSession != started })
+                    let result = waitForConfirmation(changed, timeout: 10, isAttached: { true },
+                                                     cancelled: { hider.currentSession != started })
+                    confirmed.withLock { $0 = result }
                 })
             }
             waiting.wait()
@@ -505,12 +515,14 @@ extension ControlCenterMenuBarHider {
         // MenuBarAgent confirms while Disbar quits: the flip finishes normally.
         let changed = DispatchSemaphore(value: 0)
         beginFlip(confirmedBy: changed)
-        DispatchQueue.global().asyncAfter(deadline: .now() + 0.3) { changed.signal() }
+        DispatchQueue.global().asyncAfter(deadline: .now() + 0.9) { changed.signal() }
         precondition(seconds { hider.stopForTermination() } < 1.4)
         precondition(!isAllowed())
+        precondition(confirmed.withLock { $0 } == true, "Quitting cancelled a flip that was about to be confirmed")
         // It never confirms: quitting cancels the flip, which still disallows the entry.
         beginFlip()
         hider.stopForTermination()
+        precondition(confirmed.withLock { $0 } == false)
         precondition(!isAllowed(), "Quitting mid-flip left the icon allowed")
         print("PASS: quitting mid-flip leaves the entry disallowed")
 
@@ -544,6 +556,122 @@ extension ControlCenterMenuBarHider {
         hider.pendingWrites.leave()
         precondition(stuck > 2 && stuck < 4, "Quitting took \(stuck) s with a stuck write")
         print("PASS: quitting gives up on a stuck write")
+    }
+}
+
+extension ControlCenterMenuBarHider {
+    /// Flips whose log lines come from the test instead of MenuBarAgent.
+    static func testLoggedFlips() {
+        let changed = "Df MenuBarAgent[1:a] Preferences: changed 'trackedApplications'"
+        let unregistered = "Df MenuBarAgent[1:a] Unregistering scene: com.apple.accessibility.AXVisualSupportAgent com.apple.appkit.status-items:ID"
+        let base = "org.disbar.fixture.\(getpid()).logged"
+        let defaults = UserDefaults.standard
+        let names = ["confirmed", "busy", "restarted", "allowed"].map { "\(base).\($0)" }
+        defer {
+            for name in names + [ProcessInfo.processInfo.processName] { defaults.removePersistentDomain(forName: name) }
+        }
+        let hider = ControlCenterMenuBarHider()
+        let session = hider.currentSession
+        @Sendable func domain(_ name: String) -> String { NSHomeDirectory() + "/Library/Preferences/" + name }
+        @Sendable func isAllowed(_ name: String) -> Bool? {
+            ControlCenterAllowlist.isAllowed(domainPath: domain(name), targetBundleID: base)
+        }
+        @Sendable func waitUntil(_ name: String, allowed: Bool) {
+            let deadline = Date().addingTimeInterval(15)
+            while isAllowed(name) != allowed {
+                precondition(Date() < deadline, "\(name) never became \(allowed ? "allowed" : "disallowed")")
+                Thread.sleep(forTimeInterval: 0.02)
+            }
+        }
+        /// Runs a flip while `agent` plays MenuBarAgent and the log stream.
+        @Sendable func flip(_ name: String, agent: @escaping @Sendable (WakeSignals) -> Void) -> LoggedFlip {
+            let signals = WakeSignals()
+            signals.markStreamReady()
+            let done = DispatchSemaphore(value: 0)
+            Thread.detachNewThread {
+                agent(signals)
+                done.signal()
+            }
+            let flip = hider.flipWatchingLog(session: session, domain: domain(name), target: base, signals: signals)
+            done.wait()
+            return flip!
+        }
+        for name in names {
+            CFPreferencesSetValue("trackedApplications" as CFString,
+                                  try! PropertyListSerialization.data(fromPropertyList: [Any](), format: .binary, options: 0) as CFData,
+                                  domain(name) as CFString, kCFPreferencesCurrentUser, kCFPreferencesAnyHost)
+            precondition(isAllowed(name) == nil)
+            precondition(ControlCenterAllowlist.writeTrackedEntry(domainPath: domain(name), targetBundleID: base,
+                                                                  allowed: name == names[3]))
+        }
+
+        // The first confirmed flip on a macOS version proves the log message.
+        defaults.removeObject(forKey: LogProof.preferenceChange.rawValue)
+        let first = flip(names[0]) { signals in
+            waitUntil(names[0], allowed: true)
+            signals.observe(changed)
+            waitUntil(names[0], allowed: false)
+            signals.observe(unregistered)
+        }
+        precondition(first.confirmed && first.removed && first.streamAttached)
+        precondition(LogProof.preferenceChange.isProven, "A confirmed flip didn't prove the log message")
+
+        // The rest run beside each other to keep this quick.
+        DispatchQueue.concurrentPerform(iterations: 3) { test in
+            switch test {
+            case 0: // From then on a flip waits for a busy MenuBarAgent.
+                let busy = flip(names[1]) { signals in
+                    waitUntil(names[1], allowed: true)
+                    Thread.sleep(forTimeInterval: 2.5)
+                    precondition(isAllowed(names[1]) == true, "The flip didn't wait for a busy MenuBarAgent")
+                    signals.observe(changed)
+                    waitUntil(names[1], allowed: false)
+                    signals.observe(unregistered)
+                }
+                precondition(busy.confirmed && busy.removed && busy.streamAttached)
+            case 1: // The log restarts and misses the removal, which then isn't a failed flip.
+                let restarted = flip(names[2]) { signals in
+                    waitUntil(names[2], allowed: true)
+                    signals.markStreamStopped()
+                    waitUntil(names[2], allowed: false)
+                    signals.markStreamReady()
+                }
+                precondition(!restarted.confirmed && !restarted.removed && !restarted.streamAttached)
+                precondition(fallbackOutcome(removed: restarted.removed, streamAttached: restarted.streamAttached,
+                                             iconExpected: true, unregisterProven: true) == .unknown)
+            default: // Already allowed, so MenuBarAgent has no change to report.
+                let start = ProcessInfo.processInfo.systemUptime
+                let allowed = flip(names[3]) { signals in
+                    waitUntil(names[3], allowed: false)
+                    signals.observe(unregistered)
+                }
+                let took = ProcessInfo.processInfo.systemUptime - start
+                precondition(!allowed.confirmed && allowed.removed)
+                precondition(took < 6, "The flip left an already allowed icon showing for \(took) s")
+            }
+        }
+        precondition(hider.pendingWrites.wait(timeout: .now()) == .success)
+        print("PASS: flips follow the log: proof, a busy MenuBarAgent, a restarted log and an allowed entry")
+
+        // A removal covers the icon reported before it, but nothing reported later or for another reason.
+        let disallowed = Date()
+        func left(_ triggers: Set<BlindFlipTrigger>, reported: TimeInterval, disallowedAt: Date) -> BlindFlipTrigger? {
+            hider.blindFlipTriggers = triggers
+            hider.lastLogSignal = disallowed.addingTimeInterval(reported)
+            hider.dropRemovedLogSignal(disallowedAt: disallowedAt)
+            return hider.blindFlipPending
+        }
+        precondition(left([.logSignal], reported: -1, disallowedAt: disallowed) == nil)
+        precondition(left([.logSignal], reported: 1, disallowedAt: disallowed) == .logSignal)
+        precondition(left([.logSignal], reported: -1, disallowedAt: .distantPast) == .logSignal)
+        // The Mac woke during the flip: that icon is still to come.
+        precondition(left([.logSignal, .wake], reported: -1, disallowedAt: disallowed) == .wake)
+        precondition(left([.logSignal, .wake], reported: 1, disallowedAt: disallowed) == .logSignal)
+        hider.blindFlipPending = .agentRestart
+        precondition(hider.blindFlipTriggers == [.agentRestart])
+        hider.blindFlipPending = nil
+        precondition(hider.blindFlipTriggers.isEmpty)
+        print("PASS: a removal covers only the icon reported before it")
     }
 }
 

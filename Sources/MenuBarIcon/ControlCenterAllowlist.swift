@@ -103,6 +103,13 @@ nonisolated enum ControlCenterAllowlist {
         stride(from: 0, to: entries.count, by: 2).first { bundleID(fromKey: entries[$0]) == target }
     }
 
+    /// Whether the entry is allowed now, or nil if there's no entry or it can't be read.
+    static func isAllowed(domainPath: String, targetBundleID: String) -> Bool? {
+        guard let entries = try? readTrackedArray(domainPath: domainPath),
+              let index = entryIndex(entries, target: targetBundleID) else { return nil }
+        return (entries[index + 1] as? [String: Any])?["isAllowed"] as? Bool
+    }
+
     static func writeTrackedEntry(domainPath: String, targetBundleID: String, allowed: Bool) -> Bool {
         guard let entries = try? readTrackedArray(domainPath: domainPath) else { return false }
         return updateTrackedEntry(entries, domain: domainPath, target: targetBundleID, allowed: allowed)

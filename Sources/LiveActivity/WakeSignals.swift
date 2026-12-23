@@ -10,6 +10,7 @@ final class WakeSignals: Sendable {
     private let pending = OSAllocatedUnfairLock<DispatchSemaphore?>(initialState: nil)
     private let unregisterWaiter = OSAllocatedUnfairLock<DispatchSemaphore?>(initialState: nil)
     private let streamReady = OSAllocatedUnfairLock(initialState: false)
+    private let lastStreamStop = OSAllocatedUnfairLock(initialState: Date.distantPast)
 
     func observe(_ line: String) {
         guard line.contains(" MenuBarAgent[") else { return }
@@ -67,5 +68,14 @@ final class WakeSignals: Sendable {
     /// True once `log stream` has printed its header, so lines that follow won't be missed.
     var isStreamReady: Bool { streamReady.withLock { $0 } }
     func markStreamReady() { streamReady.withLock { $0 = true } }
-    func markStreamStopped() { streamReady.withLock { $0 = false } }
+    func markStreamStopped() {
+        lastStreamStop.withLock { $0 = Date() }
+        streamReady.withLock { $0 = false }
+    }
+
+    /// True if the stream is attached and hasn't stopped since `date`, not even to restart, so nothing
+    /// logged since then was missed.
+    func stayedAttached(since date: Date) -> Bool {
+        isStreamReady && lastStreamStop.withLock { $0 < date }
+    }
 }
