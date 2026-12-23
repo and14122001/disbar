@@ -17,11 +17,15 @@ if pgrep -x Disbar >/dev/null; then
 fi
 
 ditto "$src" "$dest"
-open "$dest"
-for _ in {1..20}; do pgrep -x Disbar >/dev/null && break; sleep 0.25; done
+# Just after the old copy quits, macOS can refuse to open the new one, or say it did without starting it.
+for _ in {1..10}; do
+  open "$dest" 2>/dev/null || true
+  for _ in {1..8}; do pgrep -x Disbar >/dev/null && break 2; sleep 0.25; done
+done
 
-running=$(pgrep -lf 'Disbar' | grep -v -e pgrep -e install-test-build || true)
-others=$(printf '%s\n' "$running" | grep -v "^[0-9]* $dest/Contents/MacOS/Disbar" | grep . || true)
+# By program, not command line: other tools have "Disbar" in theirs, such as this folder's path.
+running=$(ps -axo pid=,comm= | grep '/Disbar$' || true)
+others=$(printf '%s\n' "$running" | grep -v " $dest/Contents/MacOS/Disbar$" | grep . || true)
 version=$(defaults read "$dest/Contents/Info.plist" CFBundleShortVersionString)
 build=$(defaults read "$dest/Contents/Info.plist" CFBundleVersion)
 
