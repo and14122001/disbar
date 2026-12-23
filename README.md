@@ -112,6 +112,10 @@ To see the window, open Disbar again as usual.
 
 Use `--background` only when Disbar isn't already running. If it is, this command opens the window.
 
+## Help Translate Disbar
+
+To add your language, or improve one Disbar already has, fill in a spreadsheet and attach it to an issue. You don't need Xcode or Git. **[How to translate Disbar](docs/localization.md#help-translate-disbar)**
+
 ## Building from Source (Developers)
 
 ### Requirements

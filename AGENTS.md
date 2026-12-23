@@ -17,6 +17,7 @@ This file and `CLAUDE.md` (a symlink to it) are tracked. If `AGENTS.local.md` ex
 | `Tests/MenuBarPacing.swift` | Tests, run with `scripts/test-pacing.sh`. |
 | `build.sh` | `swiftc` build (no Xcode project) of `Sources/*/*.swift` into `build/Disbar.app`. A new source folder must sit directly under `Sources/`. Fetches Sparkle into `Vendor/`. Signs with Developer ID, then Apple Development, then ad hoc. |
 | `Localizable.xcstrings`, `scripts/sync-strings.sh` | All user-facing text and its translations (a String Catalog), and the script that syncs it with the code and reports on each language (`strings_report.py`, tested by `Tests/strings_report_test.py`). Read `docs/localization.md` before adding or changing text. |
+| `scripts/translation.py`, `docs/translation-template.csv` | Imports and exports one language as a spreadsheet, and the empty spreadsheet for translators, which `sync-strings.sh` generates (don't edit it by hand). Tested by `Tests/translation_test.py`. |
 | `scripts/release.sh` | Notarize, DMG and zip, GitHub release, `appcast.xml`, Homebrew cask. Notes go in `scripts/notes/<version>.md`. |
 | `scripts/install-test-build.sh`, `coauthor.sh`, `check-notes.sh` | Hand a build over for testing; print a contributor's `Co-authored-by` trailer; check release notes (and a PR body, with `--pr`) before publishing. |
 

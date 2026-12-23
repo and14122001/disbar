@@ -1,12 +1,20 @@
 #!/bin/bash
-# Keeps Localizable.xcstrings in step with the text in Sources/, then reports on each language.
-#   ./scripts/sync-strings.sh          # updates the catalog
-#   ./scripts/sync-strings.sh --check  # changes nothing; fails if the catalog is out of date
+# Keeps Localizable.xcstrings and the spreadsheet for translators in step with the text in Sources/,
+# then reports on each language.
+#   ./scripts/sync-strings.sh          # updates both
+#   ./scripts/sync-strings.sh --check  # changes nothing; fails if either is out of date
 # Needs full Xcode, and Sparkle in Vendor/ (./build.sh fetches it).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
+if [[ $# -gt 1 || ( $# -eq 1 && "$1" != "--check" ) ]]; then
+    echo "usage: $0 [--check]" >&2
+    exit 1
+fi
+
 CATALOG="Localizable.xcstrings"
+TEMPLATE="docs/translation-template.csv"
+export PYTHONDONTWRITEBYTECODE=1
 SPARKLE_DIR="$PWD/Vendor/VerifiedSparkle"
 
 if ! xcrun --find xcstringstool >/dev/null 2>&1; then
@@ -36,7 +44,13 @@ if [[ "${1:-}" == "--check" ]]; then
         echo "error: $CATALOG is out of date. Run ./scripts/sync-strings.sh and review the changes." >&2
         exit 1
     fi
+    if ! python3 scripts/translation.py export | cmp -s - "$TEMPLATE"; then
+        echo "error: $TEMPLATE is out of date. Run ./scripts/sync-strings.sh." >&2
+        exit 1
+    fi
 else
     cp "$tmp/$CATALOG" "$CATALOG"
+    python3 scripts/translation.py export > "$tmp/template.csv"
+    cp "$tmp/template.csv" "$TEMPLATE"
 fi
 python3 scripts/strings_report.py "$CATALOG"
