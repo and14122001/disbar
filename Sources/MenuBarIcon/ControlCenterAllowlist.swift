@@ -90,6 +90,11 @@ nonisolated enum ControlCenterAllowlist {
     private enum MenuReadError: Error { case unavailable, malformed }
 
     static func readTrackedArray(domainPath: String) throws -> [Any] {
+        try entries(in: readTrackedData(domainPath: domainPath))
+    }
+
+    /// The allowlist as it's stored, or nil if there isn't one yet.
+    private static func readTrackedData(domainPath: String) throws -> Data? {
         let domain = domainPath as CFString
         guard CFPreferencesSynchronize(domain, kCFPreferencesCurrentUser, kCFPreferencesAnyHost) else {
             throw MenuReadError.unavailable
@@ -99,10 +104,15 @@ nonisolated enum ControlCenterAllowlist {
             // An inaccessible domain must never be treated as an empty allowlist.
             guard let keys = CFPreferencesCopyKeyList(domain, kCFPreferencesCurrentUser, kCFPreferencesAnyHost),
                   CFArrayGetCount(keys) > 0 else { throw MenuReadError.unavailable }
-            return []
+            return nil
         }
-        guard let data = raw as? Data,
-              let entries = (try? PropertyListSerialization.propertyList(from: data, format: nil)) as? [Any],
+        guard let data = raw as? Data else { throw MenuReadError.malformed }
+        return data
+    }
+
+    private static func entries(in data: Data?) throws -> [Any] {
+        guard let data else { return [] }
+        guard let entries = (try? PropertyListSerialization.propertyList(from: data, format: nil)) as? [Any],
               entries.count.isMultiple(of: 2) else { throw MenuReadError.malformed }
         return entries
     }
@@ -123,16 +133,23 @@ nonisolated enum ControlCenterAllowlist {
         return updateTrackedEntry(entries, domain: domainPath, target: targetBundleID, allowed: allowed)
     }
 
-    /// The allowlist with the entry disallowed, ready for `write(_:domainPath:)`. Reading and changing it
-    /// up front leaves a single write for when every millisecond counts.
-    static func disallowedList(domainPath: String, targetBundleID: String) -> Data? {
-        guard let entries = try? readTrackedArray(domainPath: domainPath),
-              let updated = setAllowed(false, in: entries, target: targetBundleID) else { return nil }
+    /// Disallows the entry, with the new list worked out up front for when every millisecond counts.
+    /// That list holds every app's entry, so if any of them changed since, this writes nothing and
+    /// returns false.
+    static func prepareDisallow(domainPath: String, targetBundleID: String) -> (@Sendable () -> Bool)? {
+        guard let current = try? readTrackedData(domainPath: domainPath),
+              let entries = try? entries(in: current),
+              let updated = setAllowed(false, in: entries, target: targetBundleID),
+              let list = try? PropertyListSerialization.data(fromPropertyList: updated, format: .binary, options: 0)
+        else { return nil }
         saveTrackedEntry(entries, target: targetBundleID)
-        return try? PropertyListSerialization.data(fromPropertyList: updated, format: .binary, options: 0)
+        return {
+            guard (try? readTrackedData(domainPath: domainPath)) == current else { return false }
+            return write(list, domainPath: domainPath)
+        }
     }
 
-    static func write(_ list: Data, domainPath: String) -> Bool {
+    private static func write(_ list: Data, domainPath: String) -> Bool {
         writePreference(list, key: "trackedApplications", domain: domainPath, host: kCFPreferencesAnyHost)
     }
 

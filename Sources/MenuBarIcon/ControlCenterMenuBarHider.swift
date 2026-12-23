@@ -131,8 +131,7 @@ final class ControlCenterMenuBarHider {
     private init() {
         let domain = Self.controlCenterDomainPath, target = targetBundleID
         interceptor = IconInterceptor(prepareDisallow: {
-            guard let list = ControlCenterAllowlist.disallowedList(domainPath: domain, targetBundleID: target) else { return nil }
-            return { ControlCenterAllowlist.write(list, domainPath: domain) }
+            ControlCenterAllowlist.prepareDisallow(domainPath: domain, targetBundleID: target)
         }) { allowed in
             ControlCenterAllowlist.writeTrackedEntry(domainPath: domain, targetBundleID: target, allowed: allowed)
         }
@@ -270,6 +269,7 @@ final class ControlCenterMenuBarHider {
             self?.restoresInFlight -= 1
             completion(ok)
         }
+        interceptor.abandon()
         if stopAllWatchers {
             stopWatchers()
         } else {
@@ -278,7 +278,6 @@ final class ControlCenterMenuBarHider {
             replacementRetry?.cancel()
             cancelBlindFlips()
         }
-        interceptor.abandon()
         isApplied = false
         iconCurrentlyVisible = false
         statusError = nil
@@ -298,7 +297,8 @@ final class ControlCenterMenuBarHider {
     private func queueRestore(domain: String, target: String, key: String,
                               afterWrites: @escaping @Sendable (_ ok: Bool, _ changed: Bool) -> Void) {
         pendingWrites.enter()
-        workQueue.async { [pendingWrites] in
+        workQueue.async { [pendingWrites, interceptor] in
+            interceptor.finishWrites()
             let changed = ControlCenterAllowlist.hasSavedOriginals
             let ok = ControlCenterAllowlist.restore(domain: domain, target: target, key: key)
             pendingWrites.leave()
@@ -498,6 +498,8 @@ final class ControlCenterMenuBarHider {
                 statusItemKey: key,
                 leavesAllowed: { interceptor.isArmed }
             )
+            // It can get ready for the next icon between the check above and the write.
+            if result.changed { interceptor.entryDisallowed(wasArmed: false) }
             let requested = forceRestart || escalate
 
             Task { @MainActor [weak self] in
@@ -711,11 +713,13 @@ final class ControlCenterMenuBarHider {
         }
         guard began else { return false }
         defer { pendingWrites.leave() }
+        let wasArmed = interceptor.isArmed
         if ControlCenterAllowlist.writeTrackedEntry(domainPath: domain, targetBundleID: target, allowed: true) {
             confirm()
         }
         beforeDisallow()
         _ = ControlCenterAllowlist.writeTrackedEntry(domainPath: domain, targetBundleID: target, allowed: false)
+        interceptor.entryDisallowed(wasArmed: wasArmed)
         return true
     }
 
@@ -827,7 +831,7 @@ final class ControlCenterMenuBarHider {
                     } else { count = 0 }
                     prev = f
                 } else {
-                    prev = nil; count = 0; firstSeen = nil
+                    prev = nil; count = 0; firstSeen = nil; armedSince = nil
                     // Steady-state check: outside the launch window, an icon that's already
                     // hidden doesn't need the full settle window.
                     if !waking && !manual && !inLaunchWindow, case .hidden = lastState { break }
@@ -1078,11 +1082,17 @@ final class ControlCenterMenuBarHider {
             let trigger = blindFlipPending
             blindFlipPending = nil
             guard trigger == .logSignal else { return }
-            interceptor.iconRegistered()
+            interceptor.iconShown()
             Task { @MainActor [weak self, currentSession] in
-                try? await Task.sleep(for: .seconds(1))
-                guard let self, self.currentSession == currentSession else { return }
-                self.scheduleBlindFlip(.logSignal)
+                // Once it's caught, check whether it was drawn. A busy MenuBarAgent can take a while.
+                for delay in [1.0, 5] {
+                    try? await Task.sleep(for: .seconds(delay))
+                    guard let self, self.currentSession == currentSession else { return }
+                    guard self.interceptor.isArmed else {
+                        self.scheduleBlindFlip(.logSignal)
+                        return
+                    }
+                }
             }
             return
         }
@@ -1144,6 +1154,8 @@ final class ControlCenterMenuBarHider {
                     hasActiveClient: hasActiveClient, atLogin: ProcessInfo.processInfo.systemUptime < 300)
                 var outcome = FallbackOutcome.noIcon
                 var caught = false
+                // It can get ready for the next icon while this settles. A flip would call that off.
+                let isWaiting = !manual && interceptor.isArmed
                 var disallowedAt = Date.distantPast
 
                 if cancelled() {
@@ -1151,6 +1163,8 @@ final class ControlCenterMenuBarHider {
                 } else if !expectedUpFront {
                     // Nothing is using a hidden Live Activity, so there's no icon to remove.
                     Self.log.debug("Fallback flip skipped: no icon expected")
+                } else if isWaiting {
+                    Self.log.debug("Fallback flip skipped: waiting for the next icon")
                 } else if !manual, signals?.isStreamReady == true, LogProof.snapshot.isProven,
                           Date().timeIntervalSince(interceptor.caughtAt) < 15, signals?.isIconDrawn == false {
                     // The icon that asked for this flip was caught before it was drawn. A flip would draw it.
@@ -1189,10 +1203,11 @@ final class ControlCenterMenuBarHider {
                     break
                 }
 
-                Task { @MainActor [weak self, outcome, disallowedAt] in
+                Task { @MainActor [weak self, outcome, caught, isWaiting, disallowedAt] in
                     guard let self else { return }
                     self.isFlipping = false
-                    self.lastBlindFlipFinished = Date()
+                    // Only a real flip registers scenes of its own. After a catch, they'd mean the icon was drawn.
+                    if !caught && !isWaiting { self.lastBlindFlipFinished = Date() }
                     guard self.currentSession == startedSession else { return }
                     switch outcome {
                     case .removed:

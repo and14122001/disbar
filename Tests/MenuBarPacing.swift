@@ -196,6 +196,57 @@ func testInterceptor() {
     interceptor.abandon()
     precondition(written() == [true] && !interceptor.isArmed)
 
+    // An icon that never registers is hidden after a while, unless it went away again first.
+    let shown = IconInterceptor(armDelay: 0, createDelay: 0.05, registerDelay: 0.1) { allowed in writes.withLock { $0.append(allowed) }; return true }
+    shown.start()
+    shown.iconRemoved()
+    settle()
+    shown.iconShown()
+    precondition(shown.isArmed, "a slow MenuBarAgent still gets a change it can obey")
+    settle()
+    precondition(written() == [true, false] && !shown.isArmed)
+    shown.iconRemoved()
+    settle()
+    shown.iconShown()
+    shown.iconRemoved()
+    settle()
+    precondition(written() == [true] && shown.isArmed)
+
+    // After a flip, the entry is allowed again only for an icon that went away during it.
+    shown.entryDisallowed(wasArmed: false)
+    settle()
+    precondition(written() == [true] && shown.isArmed)
+    shown.entryDisallowed(wasArmed: true)
+    settle()
+    precondition(written().isEmpty && !shown.isArmed)
+    shown.entryDisallowed(wasArmed: false)
+    settle()
+    precondition(written().isEmpty && !shown.isArmed)
+    shown.stop()
+
+    // A write that never returns doesn't hold up quitting.
+    let release = DispatchSemaphore(value: 0)
+    let stuck = IconInterceptor(armDelay: 0) { _ in release.wait(); return true }
+    stuck.start()
+    stuck.iconRemoved()
+    settle()
+    let quitStart = Date()
+    stuck.stop()
+    precondition((0.9..<2).contains(Date().timeIntervalSince(quitStart)))
+    release.signal()
+    release.signal()
+
+    // Turning hiding off doesn't wait for a stuck write, but the restore does, so it has the last word.
+    let slow = IconInterceptor(armDelay: 0) { allowed in Thread.sleep(forTimeInterval: 0.4); writes.withLock { $0.append(allowed) }; return true }
+    slow.start()
+    slow.iconRemoved()
+    Thread.sleep(forTimeInterval: 0.1)
+    let abandonStart = Date()
+    slow.abandon()
+    precondition(Date().timeIntervalSince(abandonStart) < 0.2 && written().isEmpty)
+    slow.finishWrites()
+    precondition(written() == [true] && !slow.isArmed)
+
     // The catch uses what was prepared last, and reads the list again only if that fails.
     let list = OSAllocatedUnfairLock(initialState: 0)
     let quick = OSAllocatedUnfairLock(initialState: [Int]())
@@ -213,7 +264,12 @@ func testInterceptor() {
         settle()
         precondition(written() == expected && quick.withLock { $0.last } == version)
     }
+    // Nothing is urgent when quitting, so that reads the list again.
+    quick.withLock { $0 = [] }
+    prepared.iconRemoved()
+    settle()
     prepared.stop()
+    precondition(written() == [true, false] && quick.withLock { $0.isEmpty })
 
     // Only the icon's own item counts, and only its snapshot scenes mean it was drawn.
     let signals = WakeSignals()
@@ -475,10 +531,19 @@ extension ControlCenterMenuBarHider {
         }
         // A list prepared while the entry is allowed disallows it with one write and keeps the rest.
         precondition(ControlCenterAllowlist.writeTrackedEntry(domainPath: domain, targetBundleID: target, allowed: true))
-        let list = ControlCenterAllowlist.disallowedList(domainPath: domain, targetBundleID: target)!
-        precondition(ControlCenterAllowlist.write(list, domainPath: domain))
+        let disallow = ControlCenterAllowlist.prepareDisallow(domainPath: domain, targetBundleID: target)!
+        precondition(disallow())
         let caught = try! ControlCenterAllowlist.readTrackedArray(domainPath: domain)[1] as! [String: Any]
         precondition(caught["extra"] as? String == "keep" && caught["isAllowed"] as? Bool == false)
+        // If another app's entry changed since, it writes nothing instead of undoing that.
+        let before = CFPreferencesCopyValue("trackedApplications" as CFString, domain as CFString, kCFPreferencesCurrentUser, kCFPreferencesAnyHost)
+        precondition(ControlCenterAllowlist.writeTrackedEntry(domainPath: domain, targetBundleID: target, allowed: true))
+        let outdated = ControlCenterAllowlist.prepareDisallow(domainPath: domain, targetBundleID: target)!
+        precondition(ControlCenterAllowlist.writeTrackedEntry(domainPath: domain, targetBundleID: "org.disbar.other", allowed: false))
+        precondition(!outdated() && ControlCenterAllowlist.isAllowed(domainPath: domain, targetBundleID: "org.disbar.other") == false)
+        precondition(ControlCenterAllowlist.isAllowed(domainPath: domain, targetBundleID: target) == true)
+        CFPreferencesSetValue("trackedApplications" as CFString, before, domain as CFString, kCFPreferencesCurrentUser, kCFPreferencesAnyHost)
+        CFPreferencesSynchronize(domain as CFString, kCFPreferencesCurrentUser, kCFPreferencesAnyHost)
         precondition(ControlCenterAllowlist.restore(domain: domain, target: target, key: key))
         precondition(NSArray(array: try! ControlCenterAllowlist.readTrackedArray(domainPath: domain)).isEqual(to: pair))
         precondition(runProcessOutput("/usr/bin/defaults", arguments: ["-currentHost", "read", target, key]) == "1\n")
@@ -605,6 +670,38 @@ extension ControlCenterMenuBarHider {
             body()
             return ProcessInfo.processInfo.systemUptime - start
         }
+
+        // An icon is still caught when another app's entry changed and nothing reported that, and the
+        // change survives.
+        let other = target + ".other"
+        let interceptor = IconInterceptor(armDelay: 0, prepareDisallow: {
+            ControlCenterAllowlist.prepareDisallow(domainPath: domain, targetBundleID: target)
+        }) { ControlCenterAllowlist.writeTrackedEntry(domainPath: domain, targetBundleID: target, allowed: $0) }
+        interceptor.start()
+        interceptor.iconRemoved()
+        Thread.sleep(forTimeInterval: 0.3)
+        precondition(ControlCenterAllowlist.isAllowed(domainPath: domain, targetBundleID: target) == true)
+        precondition(ControlCenterAllowlist.writeTrackedEntry(domainPath: domain, targetBundleID: other, allowed: false))
+        interceptor.iconCreated()
+        Thread.sleep(forTimeInterval: 0.3)
+        precondition(ControlCenterAllowlist.isAllowed(domainPath: domain, targetBundleID: target) == false)
+        precondition(ControlCenterAllowlist.isAllowed(domainPath: domain, targetBundleID: other) == false)
+
+        // Getting ready between a repair's check and its write doesn't leave the next icon uncaught.
+        precondition(ControlCenterAllowlist.writeTrackedEntry(domainPath: domain, targetBundleID: target, allowed: true))
+        let repaired = ControlCenterAllowlist.applyIfNeeded(domainPath: domain, targetBundleID: target, statusItemKey: "key") {
+            interceptor.iconRemoved()
+            Thread.sleep(forTimeInterval: 0.3)
+            return false
+        }
+        precondition(repaired.changed && interceptor.isArmed)
+        interceptor.entryDisallowed(wasArmed: false)
+        Thread.sleep(forTimeInterval: 0.3)
+        precondition(interceptor.isArmed && ControlCenterAllowlist.isAllowed(domainPath: domain, targetBundleID: target) == true)
+        interceptor.stop()
+        precondition(ControlCenterAllowlist.restore(domain: domain, target: target, key: "key"))
+        precondition(runProcess("/usr/bin/defaults", arguments: ["write", domain, "trackedApplications", "-data", hex]) == 0)
+        print("PASS: catching an icon keeps a change to another app's entry")
 
         // The long wait needs an attached log whose wording is proven on this macOS version.
         precondition(confirmTimeout(streamAttached: true, preferenceChangeProven: true, alreadyAllowed: false) == 10)
