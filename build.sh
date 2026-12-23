@@ -8,6 +8,11 @@ CONTENTS="$APP_BUNDLE/Contents"
 MACOS_DIR="$CONTENTS/MacOS"
 RESOURCES_DIR="$CONTENTS/Resources"
 
+if ! xcrun --find xcstringstool >/dev/null 2>&1; then
+    echo "error: building Disbar needs full Xcode, selected with xcode-select" >&2
+    exit 1
+fi
+
 SPARKLE_VERSION="2.11.0"
 SPARKLE_DIR="$ROOT_DIR/Vendor/VerifiedSparkle"
 FRAMEWORKS_DIR="$CONTENTS/Frameworks"

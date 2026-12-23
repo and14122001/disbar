@@ -117,9 +117,9 @@ Use `--background` only when Disbar isn't already running. If it is, this comman
 ### Requirements
 
 - **macOS 27.3+** (Apple Silicon)
-- **Xcode Command Line Tools** (`xcode-select --install`) for `swiftc` and `clang`
+- **Xcode 27.3+**, selected with `xcode-select`. The Command Line Tools alone can't compile Disbar's SwiftUI code or its translations.
   - `build.sh` downloads [Sparkle](https://sparkle-project.org) (used for auto-updates) into `Vendor/` the first time it runs.
-  - _Note:_ If full Xcode is installed, `build.sh` compiles the native macOS 27 Icon Composer bundle (`Assets/AppIcon.icon`) via `actool` into `Assets.car` + `AppIcon.icns`. On CLT-only machines, it falls back to the prebuilt `Assets/AppIcon.icns`.
+  - `build.sh` compiles the macOS 27 Icon Composer bundle (`Assets/AppIcon.icon`) and the translations (`Localizable.xcstrings`) into the app.
 
 ### Build & Run Locally
 

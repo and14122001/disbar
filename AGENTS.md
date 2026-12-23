@@ -16,12 +16,14 @@ This file and `CLAUDE.md` (a symlink to it) are tracked. If `AGENTS.local.md` ex
 | `Sources/LiveActivity/` | Hiding Live Activities through the private `libAccessibility` API (`ProtectionOverrideManager`, `DetectedClient`; needs access to `com.apple.universalaccess`), the unified log (`LiveActivityLogWatcher`, `LogEvent`, `WakeSignals`), clients in use (`LiveActivityClientWatcher`, `DisplayInUseStateObserver`), `LiveActivityMode`. |
 | `Tests/MenuBarPacing.swift` | Tests, run with `scripts/test-pacing.sh`. |
 | `build.sh` | `swiftc` build (no Xcode project) of `Sources/*/*.swift` into `build/Disbar.app`. A new source folder must sit directly under `Sources/`. Fetches Sparkle into `Vendor/`. Signs with Developer ID, then Apple Development, then ad hoc. |
+| `Localizable.xcstrings`, `scripts/sync-strings.sh` | All user-facing text and its translations (a String Catalog), and the script that syncs it with the code and reports on each language (`strings_report.py`, tested by `Tests/strings_report_test.py`). Read `docs/localization.md` before adding or changing text. |
 | `scripts/release.sh` | Notarize, DMG and zip, GitHub release, `appcast.xml`, Homebrew cask. Notes go in `scripts/notes/<version>.md`. |
 | `scripts/install-test-build.sh`, `coauthor.sh`, `check-notes.sh` | Hand a build over for testing; print a contributor's `Co-authored-by` trailer; check release notes (and a PR body, with `--pr`) before publishing. |
 
 - Swift 6 language mode, SwiftUI with AppKit, target `arm64-apple-macosx27.3`.
 - Build: `./build.sh`. Run: `ditto build/Disbar.app /Applications/Disbar.app && open /Applications/Disbar.app`.
 - Tests: `scripts/test-pacing.sh`.
+- After changing any user-facing text: `scripts/sync-strings.sh`, and commit the catalog with the change.
 - Testing setup without touching the installed app's permissions: copy the build to a path that contains `/build/` (AppMover skips only those; anything else moves itself into /Applications and trashes the real app), set a new `CFBundleIdentifier`, and re-sign ad hoc. macOS keeps a granted identity's file access even across re-signs, so each clean run needs a new bundle ID. Copies like this toggle the menu bar icon much more slowly than the Developer ID build in /Applications, so judge speed only with that build.
 - The installed skills `swiftui-pro` and `swift-concurrency` (in `.agents/skills/`, from twostraws/SwiftUI-Agent-Skill and AvdLee/Swift-Concurrency-Agent-Skill, MIT, pinned in `skills-lock.json`) apply to Swift work.
 - Structure: folders by feature directly under `Sources/`; one type per file, named after the type (extensions as `Type+Purpose.swift`); view pieces are their own `View` structs, not computed `some View` properties. `scripts/test-pacing.sh` lists the files it compiles, so add any new type those files use there too.
