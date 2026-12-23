@@ -32,6 +32,9 @@
     "Add" : {
       "comment" : "Button in the file dialog for choosing an app to trust."
     },
+    "Add App" : {
+      "comment" : "Read by VoiceOver for the + button below Trusted Apps."
+    },
     "All Apps" : {},
     "Allow" : {
       "comment" : "Button in the file dialog that gives Disbar access to a settings file."
@@ -43,6 +46,7 @@
     "Allow Access to Menu Bar Settings" : {},
     "Allow access to the Live Activity settings so Disbar can save this." : {},
     "Allow access to the menu bar settings so Disbar can change it." : {},
+    "Allow access to the menu bar settings so Disbar can update them." : {},
     "Allow Access…" : {},
     "Allow Disbar in Login Items so it keeps working after a restart." : {},
     "Allow Disbar in Login Items." : {},
@@ -88,7 +92,21 @@
     "com.apple.universalaccess.plist, macOS’s list of apps with a hidden Live Activity. Disbar adds apps to it." : {},
     "Continue" : {},
     "Control Center’s “Preferences” folder, which lists the menu bar icons. Disbar marks the icon as hidden there." : {},
+    "Could not parse trackedApplications." : {
+      "comment" : "“trackedApplications” is a macOS name. Don't translate it."
+    },
+    "Could not read AXVisualSupportAgent preferences." : {
+      "comment" : "“AXVisualSupportAgent” is a macOS name. Don't translate it."
+    },
+    "Could not read Control Center preferences. Check Disbar’s access to its settings files." : {},
     "Could not restore all settings" : {},
+    "Could not restore menu bar settings. Check Disbar’s access to its settings files." : {},
+    "Could not update trackedApplications." : {
+      "comment" : "“trackedApplications” is a macOS name. Don't translate it."
+    },
+    "Could not write AXVisualSupportAgent preferences." : {
+      "comment" : "“AXVisualSupportAgent” is a macOS name. Don't translate it."
+    },
     "Couldn't move Disbar" : {},
     "Disbar" : {
       "shouldTranslate" : false,
@@ -195,6 +213,9 @@
     "Quit" : {},
     "Recommended. Lets Disbar confirm the menu bar icon is gone." : {},
     "Release Notes" : {},
+    "Remove App" : {
+      "comment" : "Read by VoiceOver for the − button below Trusted Apps. It takes an app off the list and doesn't uninstall it."
+    },
     "Remove from List" : {},
     "Report an Issue…" : {},
     "Select “com.apple.universalaccess.plist”, then click Allow." : {},
@@ -225,6 +246,9 @@
     "Uninstall" : {},
     "Uninstall Disbar?" : {},
     "Uninstall Disbar…" : {},
+    "Unknown menu visibility value." : {
+      "comment" : "Error when a macOS setting has a value Disbar doesn't recognize."
+    },
     "Untrusted Apps" : {},
     "Using Protection Override now" : {},
     "Using Protection Override now · Live Activity showing" : {},

@@ -48,7 +48,7 @@ struct MainStatusHeader: View {
         }
         if let error = model.menuBarError {
             // Hiding or restoring the icon failed: try the same change again.
-            return StatusHeader(title: "Disbar needs attention", message: LocalizedStringResource(stringLiteral: error), symbol: warning, color: .orange,
+            return StatusHeader(title: "Disbar needs attention", message: error, symbol: warning, color: .orange,
                                 action: .init(title: "Try Again") {
                                     model.retryMenuBarAction()
                                 })

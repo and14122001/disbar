@@ -49,7 +49,7 @@ final class AppModel {
     /// Starts as a guess (one grant usually comes with the other), replaced by the real check in refresh().
     private(set) var preferencesAccess = FileAccess.controlCenterReadable()
     private(set) var protectionOverrideAllowed = AXIsProcessTrusted()
-    private(set) var menuBarError: String?
+    private(set) var menuBarError: LocalizedStringResource?
     private(set) var isUnsupported = false
     private(set) var removedClients = ProtectionOverrideManager.removedClients
 
